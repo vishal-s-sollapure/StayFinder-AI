@@ -26,6 +26,9 @@
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
   },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.69.3"
+  },
   "engines": {
     "node": ">=20.0.0"
   }
