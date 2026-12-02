@@ -65,7 +65,10 @@ export interface PropertySearchParams {
   checkOut?: string;
   guests?: number;
   category?: PropertyCategory | '';
+  minPrice?: number;
   maxPrice?: number;
+  minRating?: number;
+  amenities?: string[];
   featured?: boolean;
   q?: string;
   sort?: PropertySortOption;

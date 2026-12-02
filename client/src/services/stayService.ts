@@ -1,15 +1,19 @@
+import type {
+  DestinationSlug,
+  PropertySearchParams,
+} from '../types/stay';
 import {
   FALLBACK_DESTINATIONS,
+  FALLBACK_PROPERTIES,
   filterFallbackProperties,
-} from '../data/demoData';
+} from './demoDataHelper';
+import { ApiHttpError, apiGet } from './apiClient';
 import type {
   ApiSuccessResponse,
   DataSourceMode,
   Destination,
   Property,
-  PropertySearchParams,
 } from '../types/stay';
-import { apiGet } from './apiClient';
 
 export interface FetchResult<T> {
   items: T;
@@ -42,7 +46,13 @@ export async function fetchProperties(
         destination: params.destination,
         guests: params.guests,
         category: params.category || undefined,
+        minPrice: params.minPrice,
         maxPrice: params.maxPrice,
+        minRating: params.minRating,
+        amenities:
+          params.amenities && params.amenities.length > 0
+            ? params.amenities.join(',')
+            : undefined,
         featured: params.featured,
         q: params.q,
         sort: params.sort,
@@ -53,12 +63,74 @@ export async function fetchProperties(
       items: response.data,
       source: 'api',
     };
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof ApiHttpError &&
+      error.status >= 400 &&
+      error.status < 500
+    ) {
+      throw error;
+    }
+
     return {
       items: filterFallbackProperties(params),
       source: 'fallback',
     };
   }
+}
+
+export async function fetchPropertyBySlug(slug: string): Promise<{
+  property: Property | null;
+  source: DataSourceMode;
+  notFoundReason?: string;
+}> {
+  const trimmed = slug.trim();
+  if (!trimmed) {
+    return {
+      property: null,
+      source: 'fallback',
+      notFoundReason: 'No stay identifier was provided.',
+    };
+  }
+
+  try {
+    const response = await apiGet<ApiSuccessResponse<Property>>(
+      `/properties/${encodeURIComponent(trimmed)}`
+    );
+    return {
+      property: response.data,
+      source: 'api',
+    };
+  } catch (error) {
+    if (
+      error instanceof ApiHttpError &&
+      (error.status === 404 || error.status === 400)
+    ) {
+      return {
+        property: null,
+        source: 'api',
+        notFoundReason: error.message,
+      };
+    }
+
+    const fallback = FALLBACK_PROPERTIES.find(
+      (item) => item.slug.toLowerCase() === trimmed.toLowerCase()
+    );
+
+    return {
+      property: fallback ?? null,
+      source: 'fallback',
+      ...(fallback
+        ? {}
+        : {
+            notFoundReason: `No demonstration property matches "${trimmed}".`,
+          }),
+    };
+  }
+}
+
+export function getDestinationContext(slug: DestinationSlug): Destination | undefined {
+  return FALLBACK_DESTINATIONS.find((dest) => dest.slug === slug);
 }
 
 export function formatInr(amount: number): string {

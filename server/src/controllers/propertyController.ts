@@ -1,5 +1,9 @@
-import type { Request, Response } from 'express';
-import { listProperties } from '../services/propertyService';
+import type { NextFunction, Request, Response } from 'express';
+import { AppError } from '../middleware/errorHandler';
+import {
+  getPropertyBySlug,
+  listProperties,
+} from '../services/propertyService';
 import type {
   ApiSuccessResponse,
   Property,
@@ -21,11 +25,45 @@ export function getProperties(req: Request, res: Response): void {
         destination: filters.destination,
         guests: filters.guests,
         category: filters.category,
+        minPrice: filters.minPrice,
         maxPrice: filters.maxPrice,
+        minRating: filters.minRating,
+        amenities: filters.amenities?.join(','),
         featured: filters.featured,
         q: filters.q,
         sort: filters.sort ?? 'featured',
       },
+    },
+  };
+
+  res.status(200).json(payload);
+}
+
+export function getPropertyDetail(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const { slug } = (req.validatedParams ?? {}) as { slug: string };
+  const property = getPropertyBySlug(slug);
+
+  if (!property) {
+    next(
+      new AppError(
+        404,
+        'PROPERTY_NOT_FOUND',
+        `No demonstration property found for slug "${slug}".`
+      )
+    );
+    return;
+  }
+
+  const payload: ApiSuccessResponse<Property> = {
+    success: true,
+    data: property,
+    meta: {
+      timestamp: new Date().toISOString(),
+      isDemoData: true,
     },
   };
 

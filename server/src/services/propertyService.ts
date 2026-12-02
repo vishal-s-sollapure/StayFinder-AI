@@ -1,6 +1,41 @@
 import { DEMO_PROPERTIES } from '../data/demoData';
 import type { Property, PropertyQueryFilters } from '../types/api';
 
+const AMENITY_FILTER_KEYWORDS: Record<string, string[]> = {
+  wifi: ['wi-fi', 'wifi'],
+  workspace: ['workspace', 'desk', 'work table'],
+  kitchen: ['kitchen', 'kitchenette'],
+  ac: ['air conditioning'],
+  outdoor: [
+    'balcony',
+    'balconies',
+    'terrace',
+    'deck',
+    'lawn',
+    'courtyard',
+    'veranda',
+    'sit-out',
+    'trails',
+  ],
+  breakfast: ['breakfast', 'coffee', 'espresso', 'pour-over', 'tea'],
+  parking: ['parking', 'ev charging'],
+};
+
+function matchesAmenityFilter(
+  propertyAmenities: string[],
+  requestedAmenity: string
+): boolean {
+  const token = requestedAmenity.trim().toLowerCase();
+  if (!token) return true;
+
+  const keywords = AMENITY_FILTER_KEYWORDS[token] ?? [token];
+  const normalizedAmenities = propertyAmenities.map((item) => item.toLowerCase());
+
+  return normalizedAmenities.some((amenity) =>
+    keywords.some((keyword) => amenity.includes(keyword))
+  );
+}
+
 export function listProperties(filters: PropertyQueryFilters = {}): Property[] {
   const normalizedDestination = filters.destination?.trim().toLowerCase();
   const normalizedSearch = filters.q?.trim().toLowerCase();
@@ -10,6 +45,7 @@ export function listProperties(filters: PropertyQueryFilters = {}): Property[] {
       const matchesCity =
         property.destinationSlug.toLowerCase() === normalizedDestination ||
         property.city.toLowerCase().includes(normalizedDestination) ||
+        property.neighborhood.toLowerCase().includes(normalizedDestination) ||
         property.state.toLowerCase().includes(normalizedDestination);
       if (!matchesCity) {
         return false;
@@ -25,10 +61,33 @@ export function listProperties(filters: PropertyQueryFilters = {}): Property[] {
     }
 
     if (
+      typeof filters.minPrice === 'number' &&
+      property.nightlyPriceInr < filters.minPrice
+    ) {
+      return false;
+    }
+
+    if (
       typeof filters.maxPrice === 'number' &&
       property.nightlyPriceInr > filters.maxPrice
     ) {
       return false;
+    }
+
+    if (
+      typeof filters.minRating === 'number' &&
+      property.rating < filters.minRating
+    ) {
+      return false;
+    }
+
+    if (filters.amenities && filters.amenities.length > 0) {
+      const hasAllRequested = filters.amenities.every((requested) =>
+        matchesAmenityFilter(property.amenities, requested)
+      );
+      if (!hasAllRequested) {
+        return false;
+      }
     }
 
     if (typeof filters.featured === 'boolean' && property.featured !== filters.featured) {
@@ -79,4 +138,11 @@ export function listProperties(filters: PropertyQueryFilters = {}): Property[] {
   }
 
   return results;
+}
+
+export function getPropertyBySlug(slug: string): Property | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return DEMO_PROPERTIES.find(
+    (property) => property.slug.toLowerCase() === normalized
+  );
 }
