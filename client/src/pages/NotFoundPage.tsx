@@ -15,9 +15,8 @@ export function NotFoundPage() {
         We couldn&apos;t find that page
       </h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-charcoal-soft sm:text-base">
-        The route you followed doesn&apos;t exist in StayFinder AI&apos;s
-        current Phase 2 foundation. Head back home or explore our Indian
-        demonstration stays.
+        The route you followed doesn&apos;t exist in StayFinder AI. Head back
+        home or explore our Indian demonstration stays.
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

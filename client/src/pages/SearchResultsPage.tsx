@@ -273,7 +273,7 @@ export function SearchResultsPage() {
         </div>
 
         {/* Select Filters */}
-        <div className="grid gap-3 border-t border-sand/60 pt-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid gap-3 border-t border-sand/60 pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           <select
             aria-label="Filter by stay style"
             value={category}

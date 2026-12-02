@@ -394,6 +394,7 @@ const AMENITY_FILTER_KEYWORDS: Record<string, string[]> = {
   kitchen: ['kitchen', 'kitchenette'],
   ac: ['air conditioning'],
   outdoor: [
+    'outdoor',
     'balcony',
     'balconies',
     'terrace',

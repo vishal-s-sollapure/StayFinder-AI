@@ -83,13 +83,15 @@ export function PropertyCard({
 
       <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <div className="flex items-center justify-between gap-2 text-xs text-charcoal-muted">
-            <span className="inline-flex items-center gap-1 font-medium text-charcoal-soft">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-muted">
+            <span className="inline-flex min-w-0 items-center gap-1 font-medium text-charcoal-soft">
               <MapPin
-                className="h-3.5 w-3.5 text-terracotta-dark"
+                className="h-3.5 w-3.5 shrink-0 text-terracotta-dark"
                 aria-hidden="true"
               />
-              {property.neighborhood}, {property.city}
+              <span className="truncate">
+                {property.neighborhood}, {property.city}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-charcoal">
               <Star
