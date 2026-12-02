@@ -6,7 +6,7 @@ import {
   FALLBACK_DESTINATIONS,
   FALLBACK_PROPERTIES,
   filterFallbackProperties,
-} from './demoDataHelper';
+} from '../data/demoData';
 import { ApiHttpError, apiGet } from './apiClient';
 import type {
   ApiSuccessResponse,

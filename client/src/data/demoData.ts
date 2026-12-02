@@ -388,6 +388,41 @@ export const FALLBACK_PROPERTIES: Property[] = [
   },
 ];
 
+const AMENITY_FILTER_KEYWORDS: Record<string, string[]> = {
+  wifi: ['wi-fi', 'wifi'],
+  workspace: ['workspace', 'desk', 'work table'],
+  kitchen: ['kitchen', 'kitchenette'],
+  ac: ['air conditioning'],
+  outdoor: [
+    'balcony',
+    'balconies',
+    'terrace',
+    'deck',
+    'lawn',
+    'courtyard',
+    'veranda',
+    'sit-out',
+    'trails',
+  ],
+  breakfast: ['breakfast', 'coffee', 'espresso', 'pour-over', 'tea'],
+  parking: ['parking', 'ev charging'],
+};
+
+function matchesAmenityFilter(
+  propertyAmenities: string[],
+  requestedAmenity: string
+): boolean {
+  const token = requestedAmenity.trim().toLowerCase();
+  if (!token) return true;
+
+  const keywords = AMENITY_FILTER_KEYWORDS[token] ?? [token];
+  const normalizedAmenities = propertyAmenities.map((item) => item.toLowerCase());
+
+  return normalizedAmenities.some((amenity) =>
+    keywords.some((keyword) => amenity.includes(keyword))
+  );
+}
+
 export function filterFallbackProperties(params: PropertySearchParams): Property[] {
   const destination = params.destination?.trim().toLowerCase();
   const query = params.q?.trim().toLowerCase();
@@ -397,6 +432,7 @@ export function filterFallbackProperties(params: PropertySearchParams): Property
       const match =
         item.destinationSlug.toLowerCase() === destination ||
         item.city.toLowerCase().includes(destination) ||
+        item.neighborhood.toLowerCase().includes(destination) ||
         item.state.toLowerCase().includes(destination);
       if (!match) return false;
     }
@@ -409,8 +445,23 @@ export function filterFallbackProperties(params: PropertySearchParams): Property
       return false;
     }
 
+    if (typeof params.minPrice === 'number' && item.nightlyPriceInr < params.minPrice) {
+      return false;
+    }
+
     if (params.maxPrice && item.nightlyPriceInr > params.maxPrice) {
       return false;
+    }
+
+    if (typeof params.minRating === 'number' && item.rating < params.minRating) {
+      return false;
+    }
+
+    if (params.amenities && params.amenities.length > 0) {
+      const hasAllRequested = params.amenities.every((requested) =>
+        matchesAmenityFilter(item.amenities, requested)
+      );
+      if (!hasAllRequested) return false;
     }
 
     if (typeof params.featured === 'boolean' && item.featured !== params.featured) {
