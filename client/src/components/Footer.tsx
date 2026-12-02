@@ -73,6 +73,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  to="/wishlist"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  Saved Stays
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/#ai-assistant"
                   className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
                 >
@@ -85,8 +93,8 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-2 border-t border-sand/80 pt-6 text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} StayFinder AI · Original Phase 2
-            Foundation
+            © {new Date().getFullYear()} StayFinder AI · Original Phase 3
+            Stay Discovery
           </p>
           <p>Demo listings only · Not real accommodation inventory</p>
         </div>

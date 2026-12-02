@@ -36,8 +36,8 @@ export function SearchBar({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (checkIn && checkOut && checkOut < checkIn) {
-      setDateError('Check-out date must be on or after check-in date.');
+    if (checkIn && checkOut && checkOut <= checkIn) {
+      setDateError('Check-out date must be at least 1 night after check-in.');
       return;
     }
 

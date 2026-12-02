@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Heart, Menu, X } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
+import { useWishlist } from '../hooks/useWishlist';
 import { BrandMark } from './BrandMark';
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { wishlistCount } = useWishlist();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${
@@ -34,7 +36,7 @@ export function Navbar() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-8 md:flex"
+          className="hidden items-center gap-7 md:flex"
         >
           <NavLink to="/" end className={navLinkClass}>
             Home
@@ -56,24 +58,57 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <span className="rounded-full border border-sand bg-ivory-soft px-3 py-1 text-xs font-medium text-sage-dark">
-            Phase 2 · Demo Preview
-          </span>
+        <div className="hidden items-center gap-2.5 md:flex">
+          <NavLink
+            to="/wishlist"
+            className={({ isActive }) =>
+              `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                isActive
+                  ? 'border-terracotta bg-terracotta-light text-terracotta-dark'
+                  : 'border-sand bg-ivory-soft text-charcoal hover:border-charcoal'
+              }`
+            }
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${
+                wishlistCount > 0 ? 'fill-terracotta text-terracotta' : ''
+              }`}
+              aria-hidden="true"
+            />
+            Saved ({wishlistCount})
+          </NavLink>
+
           <Link to="/search" className="btn-primary py-2 px-4 text-xs">
             Browse Stays
           </Link>
         </div>
 
-        <button
-          type="button"
-          className="inline-flex items-center justify-center rounded-xl border border-sand bg-ivory-soft p-2 text-charcoal md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => setMobileOpen((prev) => !prev)}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            to="/wishlist"
+            aria-label={`Saved stays (${wishlistCount})`}
+            className="inline-flex items-center gap-1 rounded-xl border border-sand bg-ivory-soft px-2.5 py-2 text-xs font-medium text-charcoal"
+            onClick={() => setMobileOpen(false)}
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                wishlistCount > 0 ? 'fill-terracotta text-terracotta' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span>{wishlistCount}</span>
+          </Link>
+
+          <button
+            type="button"
+            className="inline-flex items-center justify-center rounded-xl border border-sand bg-ivory-soft p-2 text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileOpen((prev) => !prev)}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
@@ -97,6 +132,13 @@ export function Navbar() {
             >
               Explore Stays
             </NavLink>
+            <NavLink
+              to="/wishlist"
+              className={navLinkClass}
+              onClick={() => setMobileOpen(false)}
+            >
+              Saved Stays ({wishlistCount})
+            </NavLink>
             <Link
               to="/#destinations"
               className="text-sm font-medium text-charcoal-soft hover:text-charcoal"
@@ -113,7 +155,7 @@ export function Navbar() {
             </Link>
             <div className="pt-2 border-t border-sand/60 flex items-center justify-between">
               <span className="text-xs font-medium text-sage-dark">
-                Phase 2 · Demo Preview
+                Demo Discovery Preview
               </span>
               <Link
                 to="/search"
