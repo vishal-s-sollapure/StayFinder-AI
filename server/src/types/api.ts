@@ -125,7 +125,7 @@ export interface HealthPayload {
     ai: {
       provider: 'google-gemini';
       configured: boolean;
-      status: 'planned-future-phase';
+      status: 'enabled' | 'unconfigured' | 'planned-future-phase';
     };
   };
 }

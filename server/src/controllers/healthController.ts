@@ -24,7 +24,7 @@ export function getHealth(_req: Request, res: Response): void {
         ai: {
           provider: 'google-gemini',
           configured: isGeminiConfigured(),
-          status: 'planned-future-phase',
+          status: isGeminiConfigured() ? 'enabled' : 'unconfigured',
         },
       },
     },

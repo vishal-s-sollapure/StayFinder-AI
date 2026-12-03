@@ -33,6 +33,19 @@ const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().trim().optional().default(''),
   DATABASE_URL: z.string().trim().optional().default(''),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
+  GEMINI_MODEL: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .default('gemini-flash-lite-latest'),
+  GEMINI_FALLBACK_MODEL: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .default('gemini-flash-latest'),
+  GEMINI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(30000).default(12000),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -73,5 +86,8 @@ export const env = {
   },
   gemini: {
     apiKey: raw.GEMINI_API_KEY,
+    model: raw.GEMINI_MODEL,
+    fallbackModel: raw.GEMINI_FALLBACK_MODEL,
+    timeoutMs: raw.GEMINI_TIMEOUT_MS,
   },
 } as const;
