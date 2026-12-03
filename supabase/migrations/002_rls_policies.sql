@@ -1,6 +1,5 @@
--- StayFinder AI — Phase 4.1 Row Level Security (RLS) Policies
--- Ensures public browsing of published properties/destinations/amenities while
--- strictly isolating profiles, wishlists, and bookings to their owning user.
+/* StayFinder AI - Phase 4.1 Row Level Security (RLS) Policies */
+/* Public browsing for published properties/destinations/amenities; user-isolated profiles, wishlists, and bookings. */
 
 alter table public.destinations enable row level security;
 alter table public.profiles enable row level security;
@@ -10,7 +9,7 @@ alter table public.property_amenities enable row level security;
 alter table public.wishlists enable row level security;
 alter table public.bookings enable row level security;
 
--- Public catalogue read policies (anon + authenticated)
+/* Public catalogue read policies (anon + authenticated) */
 drop policy if exists "Public can view destinations" on public.destinations;
 create policy "Public can view destinations"
   on public.destinations
@@ -46,7 +45,7 @@ create policy "Public can view amenities of published properties"
     )
   );
 
--- Profiles: users may only read, create, and update their own profile
+/* Profiles: users may only read, create, and update their own profile */
 drop policy if exists "Users can view own profile" on public.profiles;
 create policy "Users can view own profile"
   on public.profiles
@@ -69,7 +68,7 @@ create policy "Users can update own profile"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
--- Wishlists: users may only read, add, and remove their own saved items
+/* Wishlists: users may only read, add, and remove their own saved items */
 drop policy if exists "Users can view own wishlist" on public.wishlists;
 create policy "Users can view own wishlist"
   on public.wishlists
@@ -91,7 +90,7 @@ create policy "Users can remove from own wishlist"
   to authenticated
   using (auth.uid() = user_id);
 
--- Bookings: users may only read, create, update, and cancel their own bookings
+/* Bookings: users may only read, create, update, and cancel their own bookings */
 drop policy if exists "Users can view own bookings" on public.bookings;
 create policy "Users can view own bookings"
   on public.bookings

@@ -1,10 +1,9 @@
--- StayFinder AI — Phase 4.1 Initial Normalized PostgreSQL Schema
--- Additive-only migration: creates tables, constraints, indexes, and triggers
--- without dropping or overwriting existing database objects or rows.
+/* StayFinder AI - Phase 4.1 Initial Normalized PostgreSQL Schema */
+/* Additive-only migration: creates tables, constraints, indexes, and triggers */
 
 create extension if not exists pgcrypto;
 
--- Shared updated_at trigger function
+/* Shared updated_at trigger function */
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
@@ -15,7 +14,7 @@ begin
 end;
 $$;
 
--- 1. Destinations (6 initial Indian demo regions)
+/* 1. Destinations (6 initial Indian demo regions) */
 create table if not exists public.destinations (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -38,7 +37,7 @@ create trigger trg_destinations_updated_at
   before update on public.destinations
   for each row execute function public.set_updated_at();
 
--- 2. User Profiles (1:1 with Supabase auth.users)
+/* 2. User Profiles (1:1 with Supabase auth.users) */
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
@@ -54,7 +53,7 @@ create trigger trg_profiles_updated_at
   before update on public.profiles
   for each row execute function public.set_updated_at();
 
--- Automatically provision a profile row when a new Supabase Auth user signs up
+/* Automatically provision a profile row when a new Supabase Auth user signs up */
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -78,7 +77,7 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- 3. Properties (12 initial Indian demonstration stays)
+/* 3. Properties (12 initial Indian demonstration stays) */
 create table if not exists public.properties (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -130,7 +129,7 @@ create index if not exists idx_properties_nightly_price on public.properties (ni
 create index if not exists idx_properties_rating on public.properties (rating desc);
 create index if not exists idx_properties_published_featured on public.properties (is_published, featured desc);
 
--- 4. Amenities (normalized catalogue)
+/* 4. Amenities (normalized catalogue) */
 create table if not exists public.amenities (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
@@ -141,7 +140,7 @@ create table if not exists public.amenities (
 
 create index if not exists idx_amenities_filter_group on public.amenities (filter_group);
 
--- 5. Property <-> Amenity Join Table
+/* 5. Property <-> Amenity Join Table */
 create table if not exists public.property_amenities (
   property_id uuid not null references public.properties(id) on delete cascade,
   amenity_id uuid not null references public.amenities(id) on delete cascade,
@@ -151,7 +150,7 @@ create table if not exists public.property_amenities (
 
 create index if not exists idx_property_amenities_amenity_id on public.property_amenities (amenity_id);
 
--- 6. Wishlists (persisted per authenticated user)
+/* 6. Wishlists (persisted per authenticated user) */
 create table if not exists public.wishlists (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -163,7 +162,7 @@ create table if not exists public.wishlists (
 create index if not exists idx_wishlists_user_id on public.wishlists (user_id);
 create index if not exists idx_wishlists_property_id on public.wishlists (property_id);
 
--- 7. Bookings (schema-ready demo/future booking estimates per user)
+/* 7. Bookings (schema-ready demo/future booking estimates per user) */
 create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
