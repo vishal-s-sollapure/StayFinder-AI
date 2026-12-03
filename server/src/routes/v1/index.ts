@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import healthRouter from '../healthRoutes';
+import assistantRouter from './assistantRoutes';
 import authRouter from './authRoutes';
 import destinationRouter from './destinationRoutes';
 import profileRouter from './profileRoutes';
@@ -14,5 +15,6 @@ v1Router.use('/profile', profileRouter);
 v1Router.use('/destinations', destinationRouter);
 v1Router.use('/properties', propertyRouter);
 v1Router.use('/wishlist', wishlistRouter);
+v1Router.use('/assistant', assistantRouter);
 
 export default v1Router;
