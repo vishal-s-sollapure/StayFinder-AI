@@ -45,7 +45,7 @@ const envSchema = z.object({
     .min(1)
     .optional()
     .default('gemini-flash-latest'),
-  GEMINI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(30000).default(12000),
+  GEMINI_TIMEOUT_MS: z.coerce.number().int().min(2000).max(45000).default(20000),
 });
 
 const parsed = envSchema.safeParse(process.env);

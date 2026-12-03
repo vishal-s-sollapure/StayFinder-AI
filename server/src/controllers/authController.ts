@@ -5,6 +5,7 @@ import {
   createSupabaseUserClient,
   getSupabaseAdminClient,
 } from '../config/database';
+import { env } from '../config/env';
 import { extractBearerToken } from '../middleware/authenticate';
 import { AppError } from '../middleware/errorHandler';
 import {
@@ -100,6 +101,9 @@ export async function registerUser(
       },
     });
 
+    let registeredUser = data.user;
+    let registeredSession = data.session;
+
     if (error) {
       const msg = error.message.toLowerCase();
       if (
@@ -113,24 +117,79 @@ export async function registerUser(
           'An account with this email already exists. Please sign in instead.'
         );
       }
-      if (
+
+      const isEmailRateLimited =
         error.status === 429 ||
         error.code === 'over_email_send_rate_limit' ||
-        msg.includes('rate limit')
-      ) {
-        throw new AppError(
-          429,
-          'AUTH_RATE_LIMITED',
-          'Too many verification emails were requested recently. Please wait a few minutes and try again.'
-        );
+        msg.includes('rate limit');
+
+      if (isEmailRateLimited) {
+        const adminClient = !env.isProduction ? getSupabaseAdminClient() : null;
+        if (adminClient) {
+          console.warn(
+            '[StayFinder Auth] Supabase built-in email rate limit reached in development; provisioning confirmed dev user via admin client.'
+          );
+          const { data: created, error: adminErr } =
+            await adminClient.auth.admin.createUser({
+              email,
+              password,
+              email_confirm: true,
+              user_metadata: {
+                full_name: fullName,
+                ...(preferredCity ? { preferred_city: preferredCity } : {}),
+              },
+            });
+
+          if (adminErr) {
+            const adminMsg = adminErr.message.toLowerCase();
+            if (
+              adminErr.code === 'email_exists' ||
+              adminMsg.includes('already registered') ||
+              adminMsg.includes('already exists')
+            ) {
+              throw new AppError(
+                409,
+                'EMAIL_ALREADY_REGISTERED',
+                'An account with this email already exists. Please sign in instead.'
+              );
+            }
+            throw new AppError(400, 'AUTH_REGISTRATION_FAILED', adminErr.message);
+          }
+
+          if (!created.user) {
+            throw new AppError(
+              500,
+              'AUTH_REGISTRATION_FAILED',
+              'Unable to create account right now.'
+            );
+          }
+
+          const { data: signedIn, error: signInErr } =
+            await authClient.auth.signInWithPassword({ email, password });
+
+          if (signInErr || !signedIn.user || !signedIn.session) {
+            registeredUser = created.user;
+            registeredSession = null;
+          } else {
+            registeredUser = signedIn.user;
+            registeredSession = signedIn.session;
+          }
+        } else {
+          throw new AppError(
+            429,
+            'AUTH_RATE_LIMITED',
+            'Too many verification emails were requested recently. Please wait a few minutes and try again.'
+          );
+        }
+      } else {
+        if (msg.includes('password')) {
+          throw new AppError(400, 'WEAK_PASSWORD', error.message);
+        }
+        throw new AppError(400, 'AUTH_REGISTRATION_FAILED', error.message);
       }
-      if (msg.includes('password')) {
-        throw new AppError(400, 'WEAK_PASSWORD', error.message);
-      }
-      throw new AppError(400, 'AUTH_REGISTRATION_FAILED', error.message);
     }
 
-    if (!data.user) {
+    if (!registeredUser) {
       throw new AppError(
         500,
         'AUTH_REGISTRATION_FAILED',
@@ -140,8 +199,8 @@ export async function registerUser(
 
     // Supabase returns empty identities array when email already exists and autoconfirm is off
     if (
-      Array.isArray(data.user.identities) &&
-      data.user.identities.length === 0
+      Array.isArray(registeredUser.identities) &&
+      registeredUser.identities.length === 0
     ) {
       throw new AppError(
         409,
@@ -151,28 +210,30 @@ export async function registerUser(
     }
 
     let profile: UserProfile | null = null;
-    if (data.session) {
-      const userClient = createSupabaseUserClient(data.session.access_token);
+    if (registeredSession) {
+      const userClient = createSupabaseUserClient(
+        registeredSession.access_token
+      );
       if (userClient) {
-        profile = await getOrEnsureOwnProfile(userClient, data.user, {
+        profile = await getOrEnsureOwnProfile(userClient, registeredUser, {
           fullName,
           preferredCity,
         });
         if (preferredCity && !profile.preferredCity) {
-          profile = await updateOwnProfile(userClient, data.user, {
+          profile = await updateOwnProfile(userClient, registeredUser, {
             preferredCity,
           });
         }
       }
     }
 
-    const requiresEmailVerification = !data.session;
+    const requiresEmailVerification = !registeredSession;
     const payload: ApiSuccessResponse<AuthResponseData> = {
       success: true,
       data: {
-        user: mapAuthUser(data.user),
+        user: mapAuthUser(registeredUser),
         profile,
-        session: data.session ? mapAuthSession(data.session) : null,
+        session: registeredSession ? mapAuthSession(registeredSession) : null,
         requiresEmailVerification,
         ...(requiresEmailVerification
           ? {

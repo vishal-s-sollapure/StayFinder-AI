@@ -36,7 +36,7 @@ export async function queryStayAssistant(params: {
         message: params.message,
         history: params.history.slice(-8),
       },
-      timeoutMs: 20000,
+      timeoutMs: 35000,
     }
   );
   return response.data;
