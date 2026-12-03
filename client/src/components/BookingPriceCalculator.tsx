@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Calendar, CheckCircle2, Info, Users } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Info, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import { formatInr } from '../services/stayService';
 import type { Property } from '../types/stay';
 import {
@@ -24,6 +26,9 @@ export function BookingPriceCalculator({
   initialCheckOut,
   initialGuests,
 }: BookingPriceCalculatorProps) {
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const navigate = useNavigate();
+  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const defaults = useMemo(() => getDefaultDemoDates(3), []);
 
   const [checkIn, setCheckIn] = useState<string>(
@@ -48,16 +53,22 @@ export function BookingPriceCalculator({
     if (!checkIn || !checkOut) {
       return 'Select both check-in and check-out dates to calculate a demo estimate.';
     }
+    if (checkIn < todayIso) {
+      return 'Check-in date cannot be in the past.';
+    }
     if (nights === null) {
       return 'Check-out date must be at least 1 night after check-in.';
     }
+    if (nights > 60) {
+      return 'Simulated bookings support up to 60 nights per stay.';
+    }
     return '';
-  }, [checkIn, checkOut, nights]);
+  }, [checkIn, checkOut, nights, todayIso]);
 
   const estimate = useMemo(() => {
-    if (nights === null) return null;
+    if (nights === null || dateValidationError) return null;
     return calculateDemoStayEstimate(property.nightlyPriceInr, nights);
-  }, [property.nightlyPriceInr, nights]);
+  }, [property.nightlyPriceInr, nights, dateValidationError]);
 
   const guestOptions = Array.from(
     { length: property.maxGuests },
@@ -109,6 +120,7 @@ export function BookingPriceCalculator({
               id="calc-checkin"
               type="date"
               value={checkIn}
+              min={todayIso}
               onChange={(e) => {
                 const nextIn = e.target.value;
                 setCheckIn(nextIn);
@@ -248,12 +260,41 @@ export function BookingPriceCalculator({
 
       <button
         type="button"
+        disabled={!estimate || isAuthLoading}
+        onClick={() => {
+          if (!estimate) return;
+          const reviewPath = `/booking/review?property=${encodeURIComponent(
+            property.slug
+          )}&checkIn=${encodeURIComponent(
+            checkIn
+          )}&checkOut=${encodeURIComponent(checkOut)}&guests=${guests}`;
+
+          if (!isAuthenticated) {
+            navigate('/login', { state: { from: reviewPath } });
+            return;
+          }
+          navigate(reviewPath);
+        }}
+        className="btn-primary mt-5 w-full"
+      >
+        <span>Reserve Demo Stay</span>
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
         disabled={!estimate}
         onClick={() => setPreviewSubmitted(true)}
-        className="btn-primary mt-5 w-full"
+        className="btn-secondary mt-2.5 w-full"
       >
         Preview Demo Estimate
       </button>
+
+      {!isAuthLoading && !isAuthenticated && (
+        <p className="mt-2.5 text-center text-[11px] text-charcoal-muted">
+          Sign in is required to confirm a simulated booking.
+        </p>
+      )}
 
       {previewSubmitted && estimate && (
         <div
@@ -280,7 +321,8 @@ export function BookingPriceCalculator({
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>
           All nightly tariffs, fees, and taxes are illustrative demonstration
-          figures. Live availability and payments are out of scope for Phase 3.
+          figures. Simulated bookings do not collect payment or reserve live
+          inventory.
         </span>
       </p>
     </aside>

@@ -8,7 +8,7 @@ import {
   MapPin,
   User,
 } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ApiHttpError } from '../services/apiClient';
 
@@ -24,6 +24,9 @@ const PREFERRED_CITIES = [
 export function RegisterPage() {
   const { isAuthenticated, isLoading, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const rawFrom = (location.state as { from?: string } | null)?.from;
+  const redirectTo = rawFrom || '/profile';
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -35,7 +38,7 @@ export function RegisterPage() {
   const [verificationMessage, setVerificationMessage] = useState('');
 
   if (!isLoading && isAuthenticated) {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -78,7 +81,7 @@ export function RegisterPage() {
             'Account created. Please verify your email address before signing in.'
         );
       } else {
-        navigate('/profile', { replace: true });
+        navigate(redirectTo, { replace: true });
       }
     } catch (err) {
       if (err instanceof ApiHttpError) {
@@ -251,6 +254,7 @@ export function RegisterPage() {
           Already have an account?{' '}
           <Link
             to="/login"
+            state={rawFrom ? { from: rawFrom } : undefined}
             className="font-semibold text-terracotta-dark hover:text-charcoal"
           >
             Sign in

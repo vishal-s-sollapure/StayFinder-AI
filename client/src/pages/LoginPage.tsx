@@ -9,8 +9,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const redirectTo =
-    (location.state as { from?: string } | null)?.from || '/profile';
+  const rawFrom = (location.state as { from?: string } | null)?.from;
+  const redirectTo = rawFrom || '/profile';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -129,6 +129,7 @@ export function LoginPage() {
           New to StayFinder AI?{' '}
           <Link
             to="/register"
+            state={rawFrom ? { from: rawFrom } : undefined}
             className="font-semibold text-terracotta-dark hover:text-charcoal"
           >
             Create an account
