@@ -1,4 +1,6 @@
-const rawBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const rawBaseUrl = (
+  import.meta as { env?: Record<string, string | undefined> }
+).env?.VITE_API_BASE_URL;
 
 export const API_BASE_URL = (
   rawBaseUrl?.trim() || 'http://localhost:5000/api/v1'
