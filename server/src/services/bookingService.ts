@@ -400,158 +400,15 @@ async function findExistingByIdempotency(
   return existing ? mapBookingRow(existing.row, existing.schemaMode) : null;
 }
 
-export async function createSimulatedBooking(
+async function performBookingInsert(
   userClient: SupabaseClient,
   userId: string,
-  input: CreateSimulatedBookingInput
-): Promise<CreateSimulatedBookingResult> {
-  const { checkIn, checkOut } = validateBookingDates(
-    input.checkIn,
-    input.checkOut
-  );
-
-  const property = await resolvePublishedPropertyForBooking(userClient, {
-    propertyId: input.propertyId,
-    slug: input.slug,
-  });
-
-  if (input.guests < 1 || input.guests > property.maxGuests) {
-    throw new AppError(
-      400,
-      'VALIDATION_ERROR',
-      `${property.title} accommodates between 1 and ${property.maxGuests} ${
-        property.maxGuests === 1 ? 'guest' : 'guests'
-      }.`
-    );
-  }
-
-  const normalizedKey = input.idempotencyKey?.trim() || undefined;
-
-  if (normalizedKey) {
-    const cacheKey = `${userId}:${normalizedKey}`;
-    const inFlight = inFlightIdempotencyRequests.get(cacheKey);
-    if (inFlight) {
-      const booking = await inFlight;
-      return { booking, deduplicated: true };
-    }
-
-    const existing = await findExistingByIdempotency(
-      userClient,
-      userId,
-      normalizedKey
-    );
-    if (existing) {
-      return { booking: existing, deduplicated: true };
-    }
-
-    const executeTask = async (): Promise<BookingDto> => {
-      const breakdown = calculateServerBookingBreakdown(
-        property.nightlyPriceInr,
-        checkIn,
-        checkOut
-      );
-
-      const candidateReference = `SF-DEMO-${new Date().getUTCFullYear()}-${crypto
-        .randomUUID()
-        .replace(/-/g, '')
-        .slice(0, 6)
-        .toUpperCase()}`;
-
-      const insert004 = await userClient
-        .from('bookings')
-        .insert({
-          user_id: userId,
-          property_id: property.id,
-          booking_reference: candidateReference,
-          check_in: checkIn,
-          check_out: checkOut,
-          nights: breakdown.nights,
-          guests: input.guests,
-          nightly_rate_inr: breakdown.nightlyRateInr,
-          subtotal_inr: breakdown.subtotalInr,
-          preparation_fee_inr: breakdown.preparationFeeInr,
-          service_fee_inr: breakdown.serviceFeeInr,
-          estimated_gst_inr: breakdown.estimatedGstInr,
-          total_estimate_inr: breakdown.totalEstimateInr,
-          status: 'confirmed_demo',
-          is_demo_booking: true,
-          idempotency_key: normalizedKey,
-        })
-        .select(BOOKING_SELECT_004)
-        .single();
-
-      if (!insert004.error && insert004.data) {
-        return mapBookingRow(
-          insert004.data as unknown as BookingRow004,
-          '004-full'
-        );
-      }
-
-      if (insert004.error?.code === '23505') {
-        const duplicate = await findExistingByIdempotency(
-          userClient,
-          userId,
-          normalizedKey
-        );
-        if (duplicate) {
-          return duplicate;
-        }
-      }
-
-      if (insert004.error && !isMissing004SchemaError(insert004.error)) {
-        throwMappedBookingDbError('simulated booking creation', insert004.error);
-      }
-
-      logSchemaCompatNotice();
-
-      const insert001 = await userClient
-        .from('bookings')
-        .insert({
-          user_id: userId,
-          property_id: property.id,
-          check_in: checkIn,
-          check_out: checkOut,
-          guests: input.guests,
-          nightly_rate_inr: breakdown.nightlyRateInr,
-          total_estimate_inr: breakdown.totalEstimateInr,
-          status: 'pending_demo',
-          is_demo_booking: true,
-        })
-        .select(BOOKING_SELECT_001)
-        .single();
-
-      if (insert001.error || !insert001.data) {
-        if (insert001.error) {
-          throwMappedBookingDbError(
-            'simulated booking creation (compat)',
-            insert001.error
-          );
-        }
-        throw new AppError(
-          502,
-          'DATABASE_QUERY_ERROR',
-          'Simulated booking could not be persisted.'
-        );
-      }
-
-      const booking = mapBookingRow(
-        insert001.data as unknown as BookingRow004,
-        '001-compat'
-      );
-      rememberCompatIdempotency(userId, normalizedKey, booking.id);
-      return booking;
-    };
-
-    const pendingPromise = executeTask();
-    inFlightIdempotencyRequests.set(cacheKey, pendingPromise);
-    try {
-      const booking = await pendingPromise;
-      return { booking, deduplicated: false };
-    } finally {
-      inFlightIdempotencyRequests.delete(cacheKey);
-    }
-  }
-
+  property: Property,
+  checkIn: string,
+  checkOut: string,
+  guests: number,
+  normalizedKey?: string
+): Promise<BookingDto> {
   const breakdown = calculateServerBookingBreakdown(
     property.nightlyPriceInr,
     checkIn,
@@ -573,7 +430,7 @@ export async function createSimulatedBooking(
       check_in: checkIn,
       check_out: checkOut,
       nights: breakdown.nights,
-      guests: input.guests,
+      guests,
       nightly_rate_inr: breakdown.nightlyRateInr,
       subtotal_inr: breakdown.subtotalInr,
       preparation_fee_inr: breakdown.preparationFeeInr,
@@ -582,16 +439,27 @@ export async function createSimulatedBooking(
       total_estimate_inr: breakdown.totalEstimateInr,
       status: 'confirmed_demo',
       is_demo_booking: true,
+      ...(normalizedKey ? { idempotency_key: normalizedKey } : {}),
     })
     .select(BOOKING_SELECT_004)
     .single();
 
   if (!insert004.error && insert004.data) {
-    const booking = mapBookingRow(
+    return mapBookingRow(
       insert004.data as unknown as BookingRow004,
       '004-full'
     );
-    return { booking, deduplicated: false };
+  }
+
+  if (insert004.error?.code === '23505' && normalizedKey) {
+    const duplicate = await findExistingByIdempotency(
+      userClient,
+      userId,
+      normalizedKey
+    );
+    if (duplicate) {
+      return duplicate;
+    }
   }
 
   if (insert004.error && !isMissing004SchemaError(insert004.error)) {
@@ -607,7 +475,7 @@ export async function createSimulatedBooking(
       property_id: property.id,
       check_in: checkIn,
       check_out: checkOut,
-      guests: input.guests,
+      guests,
       nightly_rate_inr: breakdown.nightlyRateInr,
       total_estimate_inr: breakdown.totalEstimateInr,
       status: 'pending_demo',
@@ -634,7 +502,81 @@ export async function createSimulatedBooking(
     insert001.data as unknown as BookingRow004,
     '001-compat'
   );
-  return { booking, deduplicated: false };
+  rememberCompatIdempotency(userId, normalizedKey, booking.id);
+  return booking;
+}
+
+export async function createSimulatedBooking(
+  userClient: SupabaseClient,
+  userId: string,
+  input: CreateSimulatedBookingInput
+): Promise<CreateSimulatedBookingResult> {
+  const { checkIn, checkOut } = validateBookingDates(
+    input.checkIn,
+    input.checkOut
+  );
+
+  const property = await resolvePublishedPropertyForBooking(userClient, {
+    propertyId: input.propertyId,
+    slug: input.slug,
+  });
+
+  if (input.guests < 1 || input.guests > property.maxGuests) {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      `${property.title} accommodates between 1 and ${property.maxGuests} ${
+        property.maxGuests === 1 ? 'guest' : 'guests'
+      }.`
+    );
+  }
+
+  const normalizedKey = input.idempotencyKey?.trim() || undefined;
+  if (!normalizedKey) {
+    const booking = await performBookingInsert(
+      userClient,
+      userId,
+      property,
+      checkIn,
+      checkOut,
+      input.guests
+    );
+    return { booking, deduplicated: false };
+  }
+
+  const cacheKey = `${userId}:${normalizedKey}`;
+  const inFlight = inFlightIdempotencyRequests.get(cacheKey);
+  if (inFlight) {
+    const booking = await inFlight;
+    return { booking, deduplicated: true };
+  }
+
+  const existing = await findExistingByIdempotency(
+    userClient,
+    userId,
+    normalizedKey
+  );
+  if (existing) {
+    return { booking: existing, deduplicated: true };
+  }
+
+  const pendingPromise = performBookingInsert(
+    userClient,
+    userId,
+    property,
+    checkIn,
+    checkOut,
+    input.guests,
+    normalizedKey
+  );
+  inFlightIdempotencyRequests.set(cacheKey, pendingPromise);
+
+  try {
+    const booking = await pendingPromise;
+    return { booking, deduplicated: false };
+  } finally {
+    inFlightIdempotencyRequests.delete(cacheKey);
+  }
 }
 
 export async function listUserBookings(
