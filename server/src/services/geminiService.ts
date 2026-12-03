@@ -261,7 +261,7 @@ function stripJsonFences(rawText: string): string {
 }
 
 async function callGeminiWithFallback<T>(
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   systemPrompt: string,
   userPrompt: string,
   transport: GeminiTransport

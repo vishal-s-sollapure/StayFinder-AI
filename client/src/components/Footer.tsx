@@ -81,10 +81,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/#ai-assistant"
+                  to="/assistant"
                   className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
                 >
-                  AI Stay Assistant Roadmap
+                  AI Stay Assistant
                 </Link>
               </li>
             </ul>

@@ -65,12 +65,9 @@ export function Navbar() {
           >
             Destinations
           </Link>
-          <Link
-            to="/#ai-assistant"
-            className="text-sm font-medium text-charcoal-soft transition-colors hover:text-charcoal"
-          >
-            AI Stay Assistant
-          </Link>
+          <NavLink to="/assistant" className={navLinkClass}>
+            AI Assistant
+          </NavLink>
         </nav>
 
         <div className="hidden items-center gap-2.5 md:flex">
@@ -193,13 +190,13 @@ export function Navbar() {
             >
               Destinations
             </Link>
-            <Link
-              to="/#ai-assistant"
-              className="text-sm font-medium text-charcoal-soft hover:text-charcoal"
+            <NavLink
+              to="/assistant"
+              className={navLinkClass}
               onClick={() => setMobileOpen(false)}
             >
-              AI Stay Assistant
-            </Link>
+              AI Assistant
+            </NavLink>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sand/60 pt-3">
               {!isLoading && isAuthenticated ? (

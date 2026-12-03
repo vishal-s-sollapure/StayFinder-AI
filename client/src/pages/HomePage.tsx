@@ -174,7 +174,7 @@ export function HomePage() {
             <div className="space-y-5 lg:col-span-5">
               <span className="inline-flex items-center gap-2 rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1.5 text-xs font-medium text-sand">
                 <Sparkles className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                Upcoming · Gemini Server Integration
+                Live · Server-Side Gemini Integration
               </span>
 
               <h2 className="font-display text-3xl font-semibold leading-tight text-ivory sm:text-4xl">
@@ -182,10 +182,20 @@ export function HomePage() {
               </h2>
 
               <p className="text-sm leading-relaxed text-sand/90 sm:text-base">
-                Instead of replacing thoughtful hospitality with noisy feeds,
-                StayFinder AI is being architected to turn messy travel ideas
-                into calm, well-matched Indian stay shortlists.
+                Ask in plain language for INR budgets, group sizes, amenities,
+                or side-by-side comparisons—every stay recommendation is queried
+                directly from our Supabase catalogue.
               </p>
+
+              <div className="flex flex-wrap gap-3 pt-1">
+                <Link
+                  to="/assistant"
+                  className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand"
+                >
+                  Open AI Stay Assistant
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
 
               <div className="flex items-start gap-2.5 rounded-2xl border border-sand/20 bg-ivory/5 p-3.5 text-xs text-sand">
                 <ShieldCheck
@@ -193,9 +203,9 @@ export function HomePage() {
                   aria-hidden="true"
                 />
                 <span>
-                  Phase 2 Architecture Note: Gemini API orchestration is
-                  intentionally reserved for a future backend phase so no API
-                  keys or simulated AI responses appear in the client.
+                  Gemini runs strictly on the Express backend. Extracted
+                  preferences are Zod-validated before querying Supabase—no keys
+                  or ungrounded prices ever reach the browser.
                 </span>
               </div>
             </div>
@@ -219,6 +229,20 @@ export function HomePage() {
                   </p>
                 </div>
               ))}
+              <div className="sm:col-span-3 lg:col-span-1 flex flex-wrap gap-2 pt-1">
+                {[
+                  'Find a peaceful villa in Coorg for four people under ₹8,000 per night.',
+                  'Suggest family-friendly stays near Bengaluru.',
+                ].map((sample) => (
+                  <Link
+                    key={sample}
+                    to={`/assistant?q=${encodeURIComponent(sample)}`}
+                    className="rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1.5 text-xs text-sand transition-colors hover:border-sand hover:text-ivory"
+                  >
+                    Try: &ldquo;{sample}&rdquo;
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </div>
