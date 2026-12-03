@@ -58,6 +58,10 @@ export interface Property {
   isDemoData: true;
 }
 
+export interface PropertyDetail extends Property {
+  destination?: Destination;
+}
+
 export interface PropertyQueryFilters {
   destination?: string;
   guests?: number;
@@ -66,14 +70,18 @@ export interface PropertyQueryFilters {
   maxPrice?: number;
   minRating?: number;
   amenities?: string[];
+  slugs?: string[];
   featured?: boolean;
   q?: string;
   sort?: PropertySortOption;
 }
 
+export type DataSource = 'supabase' | 'demo-fallback';
+
 export interface ApiMeta {
   timestamp: string;
   isDemoData: boolean;
+  dataSource?: DataSource;
   total?: number;
   filters?: Record<string, string | number | boolean | undefined>;
 }
