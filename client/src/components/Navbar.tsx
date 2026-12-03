@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, LogOut, Menu, User, X } from 'lucide-react';
+import { CalendarCheck2, Heart, LogOut, Menu, User, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useWishlist } from '../hooks/useWishlist';
@@ -92,6 +92,19 @@ export function Navbar() {
 
           {!isLoading && isAuthenticated ? (
             <>
+              <NavLink
+                to="/my-bookings"
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                    isActive
+                      ? 'border-terracotta bg-terracotta-light text-terracotta-dark'
+                      : 'border-sand bg-ivory-soft text-charcoal hover:border-charcoal'
+                  }`
+                }
+              >
+                <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>My Bookings</span>
+              </NavLink>
               <NavLink
                 to="/profile"
                 className={({ isActive }) =>
@@ -197,6 +210,15 @@ export function Navbar() {
             >
               AI Assistant
             </NavLink>
+            {!isLoading && isAuthenticated && (
+              <NavLink
+                to="/my-bookings"
+                className={navLinkClass}
+                onClick={() => setMobileOpen(false)}
+              >
+                My Bookings
+              </NavLink>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sand/60 pt-3">
               {!isLoading && isAuthenticated ? (

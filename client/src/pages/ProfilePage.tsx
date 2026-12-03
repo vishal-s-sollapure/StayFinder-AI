@@ -161,10 +161,16 @@ export function ProfilePage() {
             )}
           </div>
 
-          <div className="border-t border-sand/70 pt-4">
+          <div className="flex flex-wrap items-center gap-4 border-t border-sand/70 pt-4">
+            <Link
+              to="/my-bookings"
+              className="text-xs font-semibold text-terracotta-dark hover:text-charcoal"
+            >
+              My simulated bookings →
+            </Link>
             <Link
               to="/search"
-              className="text-xs font-semibold text-terracotta-dark hover:text-charcoal"
+              className="text-xs font-semibold text-charcoal-soft hover:text-charcoal"
             >
               Browse Indian stays →
             </Link>
