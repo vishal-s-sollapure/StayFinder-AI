@@ -208,6 +208,24 @@ export async function runAssistantDiscovery(
           matchType = 'alternatives';
           primaryResult = budgetRes;
         }
+      } else if (
+        extracted.destination &&
+        (extracted.guests === null || extracted.guests <= 6) &&
+        (extracted.maxPriceInr === null || extracted.maxPriceInr >= 4000)
+      ) {
+        // Near-miss within a supported city (e.g. Coorg for 4 guests at ₹8,200 vs ₹8,000 target)
+        const cityOnlyRes = await listProperties(
+          {
+            destination: extracted.destination,
+            sort: 'price_asc',
+          },
+          deps?.supabaseClientOverride
+        );
+        if (cityOnlyRes.properties.length > 0) {
+          candidateProperties = cityOnlyRes.properties;
+          matchType = 'alternatives';
+          primaryResult = cityOnlyRes;
+        }
       }
     }
   }
