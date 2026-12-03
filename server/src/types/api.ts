@@ -111,6 +111,7 @@ export interface HealthPayload {
     database: {
       provider: 'supabase-postgresql';
       configured: boolean;
+      adminConfigured?: boolean;
       mode: 'demo-seeded' | 'configured-ready';
     };
     ai: {

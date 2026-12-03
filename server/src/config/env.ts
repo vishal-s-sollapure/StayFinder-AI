@@ -3,6 +3,24 @@ import { z } from 'zod';
 
 dotenv.config();
 
+export type SupabaseKeyFormat =
+  | 'missing'
+  | 'sb_publishable'
+  | 'sb_secret'
+  | 'jwt'
+  | 'postgres_uri_misplaced'
+  | 'unknown';
+
+export function classifySupabaseKey(value: string): SupabaseKeyFormat {
+  const trimmed = value.trim();
+  if (!trimmed) return 'missing';
+  if (trimmed.startsWith('sb_publishable_')) return 'sb_publishable';
+  if (trimmed.startsWith('sb_secret_')) return 'sb_secret';
+  if (/^postgres(ql)?:\/\//i.test(trimmed)) return 'postgres_uri_misplaced';
+  if (trimmed.startsWith('eyJ') && trimmed.split('.').length === 3) return 'jwt';
+  return 'unknown';
+}
+
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   NODE_ENV: z
@@ -11,6 +29,7 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
   SUPABASE_URL: z.string().trim().optional().default(''),
   SUPABASE_ANON_KEY: z.string().trim().optional().default(''),
+  SUPABASE_SECRET_KEY: z.string().trim().optional().default(''),
   SUPABASE_SERVICE_ROLE_KEY: z.string().trim().optional().default(''),
   DATABASE_URL: z.string().trim().optional().default(''),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
@@ -28,6 +47,12 @@ if (!parsed.success) {
 
 const raw = parsed.data;
 
+const resolvedSecretKey =
+  raw.SUPABASE_SECRET_KEY || raw.SUPABASE_SERVICE_ROLE_KEY;
+const secretKeyFormat = classifySupabaseKey(resolvedSecretKey);
+const hasValidSecretKey =
+  secretKeyFormat === 'sb_secret' || secretKeyFormat === 'jwt';
+
 export const allowedOrigins = raw.CLIENT_ORIGIN.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -40,7 +65,10 @@ export const env = {
   supabase: {
     url: raw.SUPABASE_URL,
     anonKey: raw.SUPABASE_ANON_KEY,
-    serviceRoleKey: raw.SUPABASE_SERVICE_ROLE_KEY,
+    anonKeyFormat: classifySupabaseKey(raw.SUPABASE_ANON_KEY),
+    secretKey: hasValidSecretKey ? resolvedSecretKey : '',
+    secretKeyFormat,
+    hasValidSecretKey,
     databaseUrl: raw.DATABASE_URL,
   },
   gemini: {

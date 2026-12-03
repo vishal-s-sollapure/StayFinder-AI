@@ -3,10 +3,11 @@
 
 create extension if not exists pgcrypto;
 
-/* Shared updated_at trigger function */
+/* Shared updated_at trigger function with pinned search_path */
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -71,6 +72,8 @@ begin
   return new;
 end;
 $$;
+
+revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -186,6 +189,36 @@ drop trigger if exists trg_bookings_updated_at on public.bookings;
 create trigger trg_bookings_updated_at
   before update on public.bookings
   for each row execute function public.set_updated_at();
+
+/* Prevent client-side tampering with booking ownership, pricing, or demo flags */
+create or replace function public.enforce_booking_update_invariants()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.user_id <> old.user_id then
+    raise exception 'Cannot reassign booking ownership';
+  end if;
+  if new.property_id <> old.property_id then
+    raise exception 'Cannot change property on an existing booking';
+  end if;
+  if new.nightly_rate_inr <> old.nightly_rate_inr
+     or new.total_estimate_inr <> old.total_estimate_inr
+     or new.is_demo_booking <> old.is_demo_booking then
+    raise exception 'Cannot mutate booking tariff or demo flag directly';
+  end if;
+  if old.status = 'cancelled' and new.status <> 'cancelled' then
+    raise exception 'Cannot reopen a cancelled booking';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_bookings_enforce_invariants on public.bookings;
+create trigger trg_bookings_enforce_invariants
+  before update on public.bookings
+  for each row execute function public.enforce_booking_update_invariants();
 
 create index if not exists idx_bookings_user_id on public.bookings (user_id);
 create index if not exists idx_bookings_property_id on public.bookings (property_id);
