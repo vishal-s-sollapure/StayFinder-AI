@@ -7,65 +7,81 @@ import {
 import type {
   ApiSuccessResponse,
   Property,
+  PropertyDetail,
   PropertyQueryFilters,
 } from '../types/api';
 
-export function getProperties(req: Request, res: Response): void {
-  const filters = (req.validatedQuery ?? {}) as PropertyQueryFilters;
-  const properties = listProperties(filters);
-
-  const payload: ApiSuccessResponse<Property[]> = {
-    success: true,
-    data: properties,
-    meta: {
-      timestamp: new Date().toISOString(),
-      isDemoData: true,
-      total: properties.length,
-      filters: {
-        destination: filters.destination,
-        guests: filters.guests,
-        category: filters.category,
-        minPrice: filters.minPrice,
-        maxPrice: filters.maxPrice,
-        minRating: filters.minRating,
-        amenities: filters.amenities?.join(','),
-        featured: filters.featured,
-        q: filters.q,
-        sort: filters.sort ?? 'featured',
-      },
-    },
-  };
-
-  res.status(200).json(payload);
-}
-
-export function getPropertyDetail(
+export async function getProperties(
   req: Request,
   res: Response,
   next: NextFunction
-): void {
-  const { slug } = (req.validatedParams ?? {}) as { slug: string };
-  const property = getPropertyBySlug(slug);
+): Promise<void> {
+  try {
+    const filters = (req.validatedQuery ?? {}) as PropertyQueryFilters;
+    const { properties, source } = await listProperties(filters);
 
-  if (!property) {
-    next(
-      new AppError(
-        404,
-        'PROPERTY_NOT_FOUND',
-        `No demonstration property found for slug "${slug}".`
-      )
-    );
-    return;
+    const payload: ApiSuccessResponse<Property[]> = {
+      success: true,
+      data: properties,
+      meta: {
+        timestamp: new Date().toISOString(),
+        isDemoData: true,
+        dataSource: source,
+        total: properties.length,
+        filters: {
+          destination: filters.destination,
+          guests: filters.guests,
+          category: filters.category,
+          minPrice: filters.minPrice,
+          maxPrice: filters.maxPrice,
+          minRating: filters.minRating,
+          amenities: filters.amenities?.join(','),
+          slugs: filters.slugs?.join(','),
+          featured: filters.featured,
+          q: filters.q,
+          sort: filters.sort ?? 'featured',
+        },
+      },
+    };
+
+    res.status(200).json(payload);
+  } catch (err) {
+    next(err);
   }
+}
 
-  const payload: ApiSuccessResponse<Property> = {
-    success: true,
-    data: property,
-    meta: {
-      timestamp: new Date().toISOString(),
-      isDemoData: true,
-    },
-  };
+export async function getPropertyDetail(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { slug } = (req.validatedParams ?? {}) as { slug: string };
+    const { property, source } = await getPropertyBySlug(slug);
 
-  res.status(200).json(payload);
+    if (!property) {
+      next(
+        new AppError(
+          404,
+          'PROPERTY_NOT_FOUND',
+          `No demonstration property found for slug "${slug}".`
+        )
+      );
+      return;
+    }
+
+    const payload: ApiSuccessResponse<PropertyDetail> = {
+      success: true,
+      data: property,
+      meta: {
+        timestamp: new Date().toISOString(),
+        isDemoData: true,
+        dataSource: source,
+      },
+    };
+
+    res.status(200).json(payload);
+  } catch (err) {
+    next(err);
+  }
 }

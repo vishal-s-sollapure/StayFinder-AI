@@ -41,6 +41,17 @@ const propertyQuerySchema = z
           .filter(Boolean)
       )
       .optional(),
+    slugs: z
+      .string()
+      .trim()
+      .max(600)
+      .transform((value) =>
+        value
+          .split(',')
+          .map((item) => item.trim().toLowerCase())
+          .filter((item) => /^[a-z0-9-]+$/.test(item))
+      )
+      .optional(),
     featured: z
       .enum(['true', 'false'])
       .transform((value) => value === 'true')

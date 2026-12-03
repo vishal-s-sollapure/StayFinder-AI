@@ -73,19 +73,34 @@ interface PropertyRow {
   artwork_variant: DestinationSlug;
   is_demo_data: boolean;
   property_amenities?: AmenityJoinItem[] | null;
-  destinations?: {
-    id: string;
-    slug: DestinationSlug;
-    name: string;
-    state: string;
-    region_tag: string;
-    tagline: string;
-    description: string;
-    average_nightly_inr: number;
-    best_season: string;
-    highlights: string[] | null;
-    is_demo_data: boolean;
-  } | null;
+  destinations?:
+    | {
+        id: string;
+        slug: DestinationSlug;
+        name: string;
+        state: string;
+        region_tag: string;
+        tagline: string;
+        description: string;
+        average_nightly_inr: number;
+        best_season: string;
+        highlights: string[] | null;
+        is_demo_data: boolean;
+      }
+    | Array<{
+        id: string;
+        slug: DestinationSlug;
+        name: string;
+        state: string;
+        region_tag: string;
+        tagline: string;
+        description: string;
+        average_nightly_inr: number;
+        best_season: string;
+        highlights: string[] | null;
+        is_demo_data: boolean;
+      }>
+    | null;
 }
 
 interface NormalizedAmenity {
@@ -131,9 +146,10 @@ function mapPropertyRow(row: PropertyRow): {
   amenityMeta: NormalizedAmenity[];
 } {
   const amenityMeta = extractAmenities(row.property_amenities);
-  const destination = row.destinations
-    ? mapDestinationRow(row.destinations)
-    : undefined;
+  const rawDest = Array.isArray(row.destinations)
+    ? row.destinations[0]
+    : row.destinations;
+  const destination = rawDest ? mapDestinationRow(rawDest) : undefined;
 
   return {
     property: {
