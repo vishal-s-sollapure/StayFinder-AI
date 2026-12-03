@@ -111,11 +111,12 @@ const BOOKING_SELECT_001 = `
   properties (${PROPERTY_BOOKING_SELECT})
 `;
 
-// Tracks idempotency keys across 001-compat mode until migration 004 is applied.
+// Tracks idempotency keys and in-flight requests across 001-compat mode until migration 004 is applied.
 const compatIdempotencyCache = new Map<
   string,
   { bookingId: string; expiresAt: number }
 >();
+const inFlightIdempotencyRequests = new Map<string, Promise<BookingDto>>();
 const IDEMPOTENCY_TTL_MS = 30 * 60 * 1000;
 let loggedCompatFallback = false;
 
@@ -425,13 +426,130 @@ export async function createSimulatedBooking(
   }
 
   const normalizedKey = input.idempotencyKey?.trim() || undefined;
-  const existing = await findExistingByIdempotency(
-    userClient,
-    userId,
-    normalizedKey
-  );
-  if (existing) {
-    return { booking: existing, deduplicated: true };
+
+  if (normalizedKey) {
+    const cacheKey = `${userId}:${normalizedKey}`;
+    const inFlight = inFlightIdempotencyRequests.get(cacheKey);
+    if (inFlight) {
+      const booking = await inFlight;
+      return { booking, deduplicated: true };
+    }
+
+    const existing = await findExistingByIdempotency(
+      userClient,
+      userId,
+      normalizedKey
+    );
+    if (existing) {
+      return { booking: existing, deduplicated: true };
+    }
+
+    const executeTask = async (): Promise<BookingDto> => {
+      const breakdown = calculateServerBookingBreakdown(
+        property.nightlyPriceInr,
+        checkIn,
+        checkOut
+      );
+
+      const candidateReference = `SF-DEMO-${new Date().getUTCFullYear()}-${crypto
+        .randomUUID()
+        .replace(/-/g, '')
+        .slice(0, 6)
+        .toUpperCase()}`;
+
+      const insert004 = await userClient
+        .from('bookings')
+        .insert({
+          user_id: userId,
+          property_id: property.id,
+          booking_reference: candidateReference,
+          check_in: checkIn,
+          check_out: checkOut,
+          nights: breakdown.nights,
+          guests: input.guests,
+          nightly_rate_inr: breakdown.nightlyRateInr,
+          subtotal_inr: breakdown.subtotalInr,
+          preparation_fee_inr: breakdown.preparationFeeInr,
+          service_fee_inr: breakdown.serviceFeeInr,
+          estimated_gst_inr: breakdown.estimatedGstInr,
+          total_estimate_inr: breakdown.totalEstimateInr,
+          status: 'confirmed_demo',
+          is_demo_booking: true,
+          idempotency_key: normalizedKey,
+        })
+        .select(BOOKING_SELECT_004)
+        .single();
+
+      if (!insert004.error && insert004.data) {
+        return mapBookingRow(
+          insert004.data as unknown as BookingRow004,
+          '004-full'
+        );
+      }
+
+      if (insert004.error?.code === '23505') {
+        const duplicate = await findExistingByIdempotency(
+          userClient,
+          userId,
+          normalizedKey
+        );
+        if (duplicate) {
+          return duplicate;
+        }
+      }
+
+      if (insert004.error && !isMissing004SchemaError(insert004.error)) {
+        throwMappedBookingDbError('simulated booking creation', insert004.error);
+      }
+
+      logSchemaCompatNotice();
+
+      const insert001 = await userClient
+        .from('bookings')
+        .insert({
+          user_id: userId,
+          property_id: property.id,
+          check_in: checkIn,
+          check_out: checkOut,
+          guests: input.guests,
+          nightly_rate_inr: breakdown.nightlyRateInr,
+          total_estimate_inr: breakdown.totalEstimateInr,
+          status: 'pending_demo',
+          is_demo_booking: true,
+        })
+        .select(BOOKING_SELECT_001)
+        .single();
+
+      if (insert001.error || !insert001.data) {
+        if (insert001.error) {
+          throwMappedBookingDbError(
+            'simulated booking creation (compat)',
+            insert001.error
+          );
+        }
+        throw new AppError(
+          502,
+          'DATABASE_QUERY_ERROR',
+          'Simulated booking could not be persisted.'
+        );
+      }
+
+      const booking = mapBookingRow(
+        insert001.data as unknown as BookingRow004,
+        '001-compat'
+      );
+      rememberCompatIdempotency(userId, normalizedKey, booking.id);
+      return booking;
+    };
+
+    const pendingPromise = executeTask();
+    inFlightIdempotencyRequests.set(cacheKey, pendingPromise);
+    try {
+      const booking = await pendingPromise;
+      return { booking, deduplicated: false };
+    } finally {
+      inFlightIdempotencyRequests.delete(cacheKey);
+    }
   }
 
   const breakdown = calculateServerBookingBreakdown(
@@ -464,7 +582,6 @@ export async function createSimulatedBooking(
       total_estimate_inr: breakdown.totalEstimateInr,
       status: 'confirmed_demo',
       is_demo_booking: true,
-      ...(normalizedKey ? { idempotency_key: normalizedKey } : {}),
     })
     .select(BOOKING_SELECT_004)
     .single();
@@ -475,17 +592,6 @@ export async function createSimulatedBooking(
       '004-full'
     );
     return { booking, deduplicated: false };
-  }
-
-  if (insert004.error?.code === '23505' && normalizedKey) {
-    const duplicate = await findExistingByIdempotency(
-      userClient,
-      userId,
-      normalizedKey
-    );
-    if (duplicate) {
-      return { booking: duplicate, deduplicated: true };
-    }
   }
 
   if (insert004.error && !isMissing004SchemaError(insert004.error)) {
@@ -528,7 +634,6 @@ export async function createSimulatedBooking(
     insert001.data as unknown as BookingRow004,
     '001-compat'
   );
-  rememberCompatIdempotency(userId, normalizedKey, booking.id);
   return { booking, deduplicated: false };
 }
 
