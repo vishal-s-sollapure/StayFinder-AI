@@ -1,12 +1,16 @@
 import { Router } from 'express';
 import healthRouter from '../healthRoutes';
+import authRouter from './authRoutes';
 import destinationRouter from './destinationRoutes';
+import profileRouter from './profileRoutes';
 import propertyRouter from './propertyRoutes';
 
 const v1Router = Router();
 
 v1Router.use('/health', healthRouter);
-v1Router.use('/properties', propertyRouter);
+v1Router.use('/auth', authRouter);
+v1Router.use('/profile', profileRouter);
 v1Router.use('/destinations', destinationRouter);
+v1Router.use('/properties', propertyRouter);
 
 export default v1Router;
