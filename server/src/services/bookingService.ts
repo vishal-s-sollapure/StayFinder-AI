@@ -116,7 +116,10 @@ const compatIdempotencyCache = new Map<
   string,
   { bookingId: string; expiresAt: number }
 >();
-const inFlightIdempotencyRequests = new Map<string, Promise<BookingDto>>();
+const inFlightIdempotencyRequests = new Map<
+  string,
+  Promise<CreateSimulatedBookingResult>
+>();
 const IDEMPOTENCY_TTL_MS = 30 * 60 * 1000;
 let loggedCompatFallback = false;
 
@@ -408,7 +411,7 @@ async function performBookingInsert(
   checkOut: string,
   guests: number,
   normalizedKey?: string
-): Promise<BookingDto> {
+): Promise<CreateSimulatedBookingResult> {
   const breakdown = calculateServerBookingBreakdown(
     property.nightlyPriceInr,
     checkIn,
@@ -445,10 +448,13 @@ async function performBookingInsert(
     .single();
 
   if (!insert004.error && insert004.data) {
-    return mapBookingRow(
-      insert004.data as unknown as BookingRow004,
-      '004-full'
-    );
+    return {
+      booking: mapBookingRow(
+        insert004.data as unknown as BookingRow004,
+        '004-full'
+      ),
+      deduplicated: false,
+    };
   }
 
   if (insert004.error?.code === '23505' && normalizedKey) {
@@ -458,7 +464,7 @@ async function performBookingInsert(
       normalizedKey
     );
     if (duplicate) {
-      return duplicate;
+      return { booking: duplicate, deduplicated: true };
     }
   }
 
@@ -503,13 +509,14 @@ async function performBookingInsert(
     '001-compat'
   );
   rememberCompatIdempotency(userId, normalizedKey, booking.id);
-  return booking;
+  return { booking, deduplicated: false };
 }
 
-export async function createSimulatedBooking(
+async function validateAndCreateBooking(
   userClient: SupabaseClient,
   userId: string,
-  input: CreateSimulatedBookingInput
+  input: CreateSimulatedBookingInput,
+  normalizedKey?: string
 ): Promise<CreateSimulatedBookingResult> {
   const { checkIn, checkOut } = validateBookingDates(
     input.checkIn,
@@ -531,36 +538,18 @@ export async function createSimulatedBooking(
     );
   }
 
-  const normalizedKey = input.idempotencyKey?.trim() || undefined;
-  if (!normalizedKey) {
-    const booking = await performBookingInsert(
+  if (normalizedKey) {
+    const existing = await findExistingByIdempotency(
       userClient,
       userId,
-      property,
-      checkIn,
-      checkOut,
-      input.guests
+      normalizedKey
     );
-    return { booking, deduplicated: false };
+    if (existing) {
+      return { booking: existing, deduplicated: true };
+    }
   }
 
-  const cacheKey = `${userId}:${normalizedKey}`;
-  const inFlight = inFlightIdempotencyRequests.get(cacheKey);
-  if (inFlight) {
-    const booking = await inFlight;
-    return { booking, deduplicated: true };
-  }
-
-  const existing = await findExistingByIdempotency(
-    userClient,
-    userId,
-    normalizedKey
-  );
-  if (existing) {
-    return { booking: existing, deduplicated: true };
-  }
-
-  const pendingPromise = performBookingInsert(
+  return performBookingInsert(
     userClient,
     userId,
     property,
@@ -569,11 +558,36 @@ export async function createSimulatedBooking(
     input.guests,
     normalizedKey
   );
+}
+
+export async function createSimulatedBooking(
+  userClient: SupabaseClient,
+  userId: string,
+  input: CreateSimulatedBookingInput
+): Promise<CreateSimulatedBookingResult> {
+  const normalizedKey = input.idempotencyKey?.trim() || undefined;
+  if (!normalizedKey) {
+    return validateAndCreateBooking(userClient, userId, input);
+  }
+
+  // Register synchronously before any await so concurrent requests coalesce cleanly.
+  const cacheKey = `${userId}:${normalizedKey}`;
+  const inFlight = inFlightIdempotencyRequests.get(cacheKey);
+  if (inFlight) {
+    const result = await inFlight;
+    return { booking: result.booking, deduplicated: true };
+  }
+
+  const pendingPromise = validateAndCreateBooking(
+    userClient,
+    userId,
+    input,
+    normalizedKey
+  );
   inFlightIdempotencyRequests.set(cacheKey, pendingPromise);
 
   try {
-    const booking = await pendingPromise;
-    return { booking, deduplicated: false };
+    return await pendingPromise;
   } finally {
     inFlightIdempotencyRequests.delete(cacheKey);
   }
