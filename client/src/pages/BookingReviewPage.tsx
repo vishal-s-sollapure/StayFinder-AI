@@ -404,28 +404,28 @@ export function BookingReviewPage() {
                     {estimate.nights === 1 ? 'night' : 'nights'}
                   </span>
                   <span className="font-medium text-charcoal">
-                    {formatInr(estimate.subtotalInr)}
+                    {formatInr(estimate.nightlySubtotalInr)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-charcoal-soft">
                   <span>Stay preparation fee (demo)</span>
                   <span className="font-medium text-charcoal">
-                    {formatInr(estimate.preparationFeeInr)}
+                    {formatInr(estimate.demoPreparationFeeInr)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-charcoal-soft">
                   <span>Estimated service fee (8%)</span>
                   <span className="font-medium text-charcoal">
-                    {formatInr(estimate.serviceFeeInr)}
+                    {formatInr(estimate.demoServiceFeeInr)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-charcoal-soft">
                   <span>Estimated GST (12%)</span>
                   <span className="font-medium text-charcoal">
-                    {formatInr(estimate.estimatedGstInr)}
+                    {formatInr(estimate.demoGstInr)}
                   </span>
                 </div>
 
