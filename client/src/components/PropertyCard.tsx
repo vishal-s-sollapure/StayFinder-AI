@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { BedDouble, Heart, MapPin, Star, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { StayArtwork } from '../assets/StayArtwork';
@@ -21,7 +22,18 @@ export function PropertyCard({
   nightsCount,
 }: PropertyCardProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
+  const [toggling, setToggling] = useState(false);
   const saved = isWishlisted(property.slug);
+
+  const handleToggleWishlist = async () => {
+    if (toggling) return;
+    setToggling(true);
+    try {
+      await toggleWishlist(property.slug);
+    } finally {
+      setToggling(false);
+    }
+  };
 
   const detailParams = new URLSearchParams();
   if (searchContext?.checkIn) detailParams.set('checkIn', searchContext.checkIn);
@@ -58,7 +70,10 @@ export function PropertyCard({
             </span>
             <button
               type="button"
-              onClick={() => toggleWishlist(property.slug)}
+              disabled={toggling}
+              onClick={() => {
+                void handleToggleWishlist();
+              }}
               aria-pressed={saved}
               aria-label={
                 saved

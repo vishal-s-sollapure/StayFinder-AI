@@ -115,3 +115,10 @@ export function apiPatch<T>(
 ): Promise<T> {
   return apiRequest<T>(path, { method: 'PATCH', body, accessToken });
 }
+
+export function apiDelete<T>(
+  path: string,
+  accessToken?: string
+): Promise<T> {
+  return apiRequest<T>(path, { method: 'DELETE', accessToken });
+}

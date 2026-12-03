@@ -73,7 +73,13 @@ const AMENITY_CHIPS = [
 
 export function SearchResultsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { wishlistSlugs, wishlistCount, isWishlisted } = useWishlist();
+  const {
+    wishlistSlugs,
+    wishlistCount,
+    isWishlisted,
+    error: wishlistError,
+    dismissError: dismissWishlistError,
+  } = useWishlist();
 
   const destination = searchParams.get('destination') ?? '';
   const checkIn = searchParams.get('checkIn') ?? '';
@@ -392,6 +398,22 @@ export function SearchResultsPage() {
       <div className="mt-5">
         <DemoNoticeBanner source={source} compact />
       </div>
+
+      {wishlistError && (
+        <div
+          role="alert"
+          className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-terracotta/40 bg-terracotta-light px-4 py-3 text-xs font-medium text-terracotta-dark"
+        >
+          <span>{wishlistError}</span>
+          <button
+            type="button"
+            onClick={dismissWishlistError}
+            className="underline hover:text-charcoal"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {error && (
         <div

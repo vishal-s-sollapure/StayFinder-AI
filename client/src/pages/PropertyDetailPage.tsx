@@ -22,7 +22,7 @@ export function PropertyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const { property, loading, source, notFoundReason } = usePropertyDetail(slug);
-  const { isWishlisted, toggleWishlist } = useWishlist();
+  const { isWishlisted, toggleWishlist, error: wishlistError } = useWishlist();
 
   const initialCheckIn = searchParams.get('checkIn') ?? undefined;
   const initialCheckOut = searchParams.get('checkOut') ?? undefined;
@@ -165,7 +165,9 @@ export function PropertyDetailPage() {
 
         <button
           type="button"
-          onClick={() => toggleWishlist(property.slug)}
+          onClick={() => {
+            void toggleWishlist(property.slug);
+          }}
           aria-pressed={saved}
           className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
             saved
@@ -180,6 +182,15 @@ export function PropertyDetailPage() {
           {saved ? 'Saved to Wishlist' : 'Save to Wishlist'}
         </button>
       </div>
+
+      {wishlistError && (
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl border border-terracotta/40 bg-terracotta-light px-4 py-2.5 text-xs font-medium text-terracotta-dark"
+        >
+          {wishlistError}
+        </p>
+      )}
 
       <div className="mt-6">
         <DemoNoticeBanner source={source} compact />

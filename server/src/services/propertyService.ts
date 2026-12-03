@@ -51,7 +51,7 @@ interface AmenityJoinItem {
     | null;
 }
 
-interface PropertyRow {
+export interface PropertyRow {
   id: string;
   slug: string;
   title: string;
@@ -141,7 +141,7 @@ function extractAmenities(
   return result;
 }
 
-function mapPropertyRow(row: PropertyRow): {
+export function mapPropertyRow(row: PropertyRow): {
   property: PropertyDetail;
   amenityMeta: NormalizedAmenity[];
 } {
