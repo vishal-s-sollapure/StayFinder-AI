@@ -113,6 +113,17 @@ export async function registerUser(
           'An account with this email already exists. Please sign in instead.'
         );
       }
+      if (
+        error.status === 429 ||
+        error.code === 'over_email_send_rate_limit' ||
+        msg.includes('rate limit')
+      ) {
+        throw new AppError(
+          429,
+          'AUTH_RATE_LIMITED',
+          'Too many verification emails were requested recently. Please wait a few minutes and try again.'
+        );
+      }
       if (msg.includes('password')) {
         throw new AppError(400, 'WEAK_PASSWORD', error.message);
       }
