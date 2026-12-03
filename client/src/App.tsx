@@ -1,27 +1,36 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { MainLayout } from './layouts/MainLayout';
 import { HomePage } from './pages/HomePage';
+import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { PropertyDetailPage } from './pages/PropertyDetailPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { SearchResultsPage } from './pages/SearchResultsPage';
 import { WishlistPage } from './pages/WishlistPage';
 
 export function App() {
   return (
-    <WishlistProvider>
-      <BrowserRouter>
-        <MainLayout>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/search" element={<SearchResultsPage />} />
-            <Route path="/stays/:slug" element={<PropertyDetailPage />} />
-            <Route path="/wishlist" element={<WishlistPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </MainLayout>
-      </BrowserRouter>
-    </WishlistProvider>
+    <AuthProvider>
+      <WishlistProvider>
+        <BrowserRouter>
+          <MainLayout>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/search" element={<SearchResultsPage />} />
+              <Route path="/stays/:slug" element={<PropertyDetailPage />} />
+              <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </MainLayout>
+        </BrowserRouter>
+      </WishlistProvider>
+    </AuthProvider>
   );
 }
 
