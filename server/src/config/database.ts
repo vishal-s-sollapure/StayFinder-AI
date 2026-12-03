@@ -63,6 +63,21 @@ export function getSupabasePublicClient(): SupabaseClient | null {
 }
 
 /**
+ * Creates a fresh, non-persisting Supabase client for auth operations
+ * (signUp / signInWithPassword / refreshSession) so concurrent requests never
+ * share mutable auth session state.
+ */
+export function createSupabaseAuthClient(): SupabaseClient | null {
+  if (!isSupabasePublicConfigured()) return null;
+
+  return createClient(
+    env.supabase.url,
+    env.supabase.anonKey,
+    SERVER_AUTH_OPTIONS
+  );
+}
+
+/**
  * Server-only Supabase admin client using SUPABASE_SECRET_KEY (sb_secret_... or
  * legacy service_role JWT). Never expose this client or key to frontend code.
  */
