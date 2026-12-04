@@ -135,7 +135,14 @@ begin
         or (
           latitude is not null
           and coordinate_source is not null
-          and char_length(trim(coordinate_source)) between 1 and 160
+          and char_length(
+            regexp_replace(
+              coordinate_source,
+              '^[[:space:]]+|[[:space:]]+$',
+              '',
+              'g'
+            )
+          ) between 1 and 160
         )
       );
   end if;
@@ -193,7 +200,7 @@ create index if not exists idx_properties_published_coords
 ### Design Rationales
 - **Repeatability:** Every `ADD COLUMN IF NOT EXISTS`, `DO $$ IF NOT EXISTS (...)` constraint block (checking both `conname` and `conrelid`), `CREATE OR REPLACE FUNCTION`, `DROP TRIGGER IF EXISTS`, and `CREATE INDEX IF NOT EXISTS` is safe if re-run in the Supabase SQL Editor.
 - **Database-Managed Timestamp:** `sync_property_location_updated_at()` ignores caller-supplied `location_updated_at` on `INSERT` and `UPDATE`. Clearing coordinates forces `location_updated_at = NULL`, updating any location field sets `now()`, and unrelated property edits (`nightly_price_inr`, `title`, etc.) preserve `OLD.location_updated_at`.
-- **No Redundant Constraints:** `chk_properties_coordinate_source_when_located` enforces both `coordinate_source` NULL-pairing (`latitude is null and coordinate_source is null`) and trimmed length (`between 1 and 160`) when coordinates exist, avoiding a redundant standalone length constraint.
+- **No Redundant Constraints:** `chk_properties_coordinate_source_when_located` enforces both `coordinate_source` NULL-pairing (`latitude is null and coordinate_source is null`) and POSIX-whitespace-trimmed length (`between 1 and 160` via `regexp_replace(..., '^[[:space:]]+|[[:space:]]+$', '', 'g')`) when coordinates exist, avoiding a redundant standalone length constraint.
 - **Coexistence with `trg_properties_updated_at`:** Both triggers are `BEFORE` row triggers on `public.properties` updating disjoint columns (`NEW.location_updated_at` vs `NEW.updated_at`), causing zero interference.
 
 ---

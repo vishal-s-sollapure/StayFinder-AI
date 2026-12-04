@@ -100,7 +100,14 @@ begin
         or (
           latitude is not null
           and coordinate_source is not null
-          and char_length(trim(coordinate_source)) between 1 and 160
+          and char_length(
+            regexp_replace(
+              coordinate_source,
+              '^[[:space:]]+|[[:space:]]+$',
+              '',
+              'g'
+            )
+          ) between 1 and 160
         )
       );
   end if;
