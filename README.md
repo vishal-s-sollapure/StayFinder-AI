@@ -2,19 +2,34 @@
 
 **Discover better stays. Plan smarter trips.**
 
-StayFinder AI is an AI-powered accommodation discovery and trip-planning platform tailored for the Indian market. While product workflows are informed by studying established vacation-rental marketplaces such as Airbnb, StayFinder AI is built with its own original identity, visual system, architecture, and demonstration data.
+StayFinder AI is a GenAI-powered accommodation discovery platform for Indian travellers, developed by reverse engineering core hospitality discovery and booking workflows inspired by Airbnb—recreated with an original editorial identity, Warm Limestone & Olive architectural UI, transparent INR pricing, and grounded AI recommendations.
 
-> **Current Stage:** Phase 2 — Project Foundation (Frontend Shell, Express API, Seeded Demo Data, and Architecture Documentation).  
-> All listings, destinations, and tariffs currently displayed are **seeded demonstration records**, not live bookable inventory.
+> **Demonstration & Simulation Notice:** All listings, regional tariffs, and reservation workflows are **curated demonstration records and simulated bookings**—no live hotel inventory is held and no real payments are collected.
+
+- **Live Demo (Vercel):** https://stay-finder-ai.vercel.app/
+- **Backend API (Render):** https://stayfinder-ai.onrender.com/
+- **API Health Check:** https://stayfinder-ai.onrender.com/api/v1/health
+
+---
+
+## Key Features
+
+- **AI-Powered Natural-Language Stay Discovery:** Google Gemini extracts structured travel preferences (destination, dates, guest count, INR budget, property style, amenities) and ranks verified catalogue matches via `POST /api/v1/assistant/query`.
+- **Intelligent Grounded Recommendations:** Strictly returns properties verified against the catalogue—explicitly distinguishing exact matches from close alternatives without inventing stays or claiming live room availability.
+- **Search, Filters & Destination Exploration:** Multi-filter discovery across six Indian regions (Bengaluru, Coorg, Goa, Mysuru, Mumbai, Jaipur) by destination, check-in/out dates, guest capacity, category, INR price bounds, rating, amenities, and sort order.
+- **Side-by-Side Property Comparison & Wishlists:** Compare shortlisted stays directly and persist saved stays per signed-in account (with guest fallback cleanly supported).
+- **Transparent INR Price Estimation:** Calculates nightly rates, preparation fees, service fees, and illustrative GST breakdowns upfront in Indian Rupees on property detail and booking review views.
+- **Simulated Booking & Reservation Management:** Protected end-to-end reservation review, idempotent simulated booking creation, booking history (`/my-bookings`), and reservation cancellation enforced by Supabase Row-Level Security (RLS) and PostgreSQL triggers.
+- **Quiet-Luxury Editorial UI:** Built in a Warm Limestone (`#F6F4EF`), Pure White (`#FFFFFF`), Muted Sage (`#4A5D4E`), and Deep Olive (`#2E3A2F`) visual system pairing `Cormorant Garamond` and `Plus Jakarta Sans`.
 
 ---
 
 ## Tech Stack
 
-- **Frontend (`client/`):** React 19, TypeScript, Vite, Tailwind CSS, React Router (`lucide-react` icons) — deployable to **Vercel**
-- **Backend (`server/`):** Node.js, Express, TypeScript, Zod validation, CORS — deployable to **Render**
-- **Database (Planned Phase 3):** Supabase PostgreSQL (configure-ready environment structure)
-- **AI Concierge (Planned Future Phase):** Google Gemini API (server-side only; never exposed in frontend code)
+- **Frontend (`client/`):** React 19, TypeScript, Vite, Tailwind CSS, React Router, Lucide React (hosted on **Vercel**)
+- **Backend (`server/`):** Node.js, Express, TypeScript, Zod validation, explicit CORS allowlist (hosted on **Render**)
+- **Database & Auth (`supabase/`):** Supabase PostgreSQL, Row-Level Security (RLS), Supabase Auth JWT verification (`001`–`005` active; `006` location metadata draft)
+- **Generative AI:** Google Gemini API (`server/` integration only; API keys never exposed in browser code)
 
 ---
 
@@ -23,28 +38,33 @@ StayFinder AI is an AI-powered accommodation discovery and trip-planning platfor
 ```text
 StayFinder-AI/
 ├── client/                     # React + Vite + TypeScript frontend
+│   ├── public/images/          # Editorial hospitality photography assets
 │   ├── src/
 │   │   ├── assets/             # Original regional architectural SVG artwork
-│   │   ├── components/         # Reusable UI components (Navbar, SearchBar, Cards, etc.)
-│   │   ├── data/               # Fallback demonstration catalogue
-│   │   ├── hooks/              # Data-fetching React hooks
-│   │   ├── layouts/            # Shared page layouts (MainLayout)
-│   │   ├── pages/              # HomePage, SearchResultsPage, NotFoundPage
-│   │   ├── services/           # Typed API client and formatting helpers
-│   │   └── types/              # Strict frontend TypeScript interfaces
+│   │   ├── components/         # HeroSection, PropertyGrid, PropertyCard, SearchBar, Navbar, Footer
+│   │   ├── data/               # Offline fallback demonstration catalogue
+│   │   ├── hooks/              # Auth, properties, destinations, and wishlist hooks
+│   │   ├── layouts/            # Shared MainLayout wrapper
+│   │   ├── pages/              # Home, SearchResults, PropertyDetail, Assistant, Wishlist, Auth, Bookings
+│   │   ├── services/           # Typed REST API client and INR formatting utilities
+│   │   └── types/              # Strict frontend TypeScript domain contracts
+│   ├── vercel.json             # Vercel SPA fallback rewrite rules
 │   └── .env.example
 ├── server/                     # Express + TypeScript REST API
 │   ├── src/
-│   │   ├── config/             # Environment validation and DB readiness helpers
-│   │   ├── controllers/        # HTTP request/response handlers
+│   │   ├── config/             # Zod env validation and Supabase/Gemini clients
+│   │   ├── controllers/        # Auth, Catalogue, Assistant, Wishlist, Booking, Health handlers
 │   │   ├── data/               # Seeded Indian demonstration stays & destinations
-│   │   ├── middleware/         # Zod query/body/params validation & error handling
-│   │   ├── routes/             # /api/health and /api/v1/* route definitions
-│   │   ├── services/           # Business & filtering logic
-│   │   └── types/              # API contracts and domain types
+│   │   ├── middleware/         # Auth JWT verification, Zod validators, error handler
+│   │   ├── routes/             # /api/health and /api/v1/* endpoints
+│   │   ├── services/           # Filtering, Gemini preference parsing, INR calculation, bookings
+│   │   └── types/              # Shared API & domain interfaces
+│   ├── tests/                  # AI Stay Assistant integration & grounding tests
 │   └── .env.example
+├── supabase/
+│   └── migrations/             # SQL schema, RLS policies, and booking hardening (001–006)
 ├── docs/
-│   └── reverse-engineering/    # Reference analysis, flows, mapping, architecture & decisions
+│   └── reverse-engineering/    # Architecture, user flows, QA & deployment reports
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -52,14 +72,14 @@ StayFinder-AI/
 
 ---
 
-## Initial Demonstration Destinations
+## Curated Indian Regions
 
-- **Bengaluru** (Karnataka)
-- **Coorg** (Karnataka)
-- **Goa** (Goa)
-- **Mysuru** (Karnataka)
-- **Mumbai** (Maharashtra)
-- **Jaipur** (Rajasthan)
+- **Bengaluru** (Karnataka) — Canopy lofts & garden residences
+- **Coorg** (Karnataka) — Highland coffee-estate cottages & cedar cabins
+- **Goa** (Goa) — Laterite courtyard villas & Latin Quarter suites
+- **Mysuru** (Karnataka) — Heritage sandstone courtyards & hilltop terraces
+- **Mumbai** (Maharashtra) — Sea-breeze studios & Art Deco residences
+- **Jaipur** (Rajasthan) — Restored pink-sandstone havelis & rooftop terraces
 
 ---
 
@@ -72,16 +92,16 @@ npm --prefix client install
 npm --prefix server install
 ```
 
-*(Or from the root directory: `npm run install:all`)*
+*(Or from the repository root: `npm run install:all`)*
 
 ### 2. Configure Environment Variables
 
-Copy `.env.example` to `.env` in each workspace as needed:
+Copy the example templates into `.env` files (never commit real secrets):
 
-- `server/.env.example` → `server/.env`
-- `client/.env.example` → `client/.env`
+- `server/.env.example` → `server/.env` (`PORT`, `NODE_ENV`, `CLIENT_ORIGIN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, `GEMINI_API_KEY`)
+- `client/.env.example` → `client/.env` (`VITE_API_BASE_URL=http://localhost:5000/api/v1`)
 
-In Phase 2, `SUPABASE_*` and `GEMINI_API_KEY` may remain empty; the backend automatically runs in `demo-seeded` mode.
+If Supabase or Gemini credentials are omitted locally, the server degrades cleanly to `demo-seeded` fallback mode for catalogue exploration.
 
 ### 3. Run Frontend & Backend Independently
 
@@ -97,12 +117,18 @@ Frontend Vite dev server (defaults to `http://localhost:5173`):
 npm --prefix client run dev
 ```
 
-### 4. Verify Endpoints
+### 4. Verify Endpoints & Tests
 
 - `GET http://localhost:5000/api/health`
 - `GET http://localhost:5000/api/v1/health`
 - `GET http://localhost:5000/api/v1/destinations`
 - `GET http://localhost:5000/api/v1/properties`
+
+Run backend assistant grounding tests:
+
+```bash
+npx --prefix server tsx --test server/tests/assistant.test.ts
+```
 
 ### 5. Production Builds & Type Checks
 
@@ -115,10 +141,14 @@ npm --prefix client run build
 
 ---
 
-## Documentation Index
+## Documentation & Audit Index
 
 - [Reference Analysis](docs/reverse-engineering/reference-analysis.md)
 - [User Flows](docs/reverse-engineering/user-flows.md)
 - [Feature Mapping](docs/reverse-engineering/feature-mapping.md)
 - [Architecture](docs/reverse-engineering/architecture.md)
 - [Design Decisions](docs/reverse-engineering/design-decisions.md)
+- [Phase 6 Live DB Verification Report](docs/reverse-engineering/phase-6-verification-report.md)
+- [Deployment Readiness Report](docs/reverse-engineering/deployment-readiness-report.md)
+- [Production Deployment Report](docs/reverse-engineering/production-deployment-report.md)
+- [Production Smoke Test Report](docs/reverse-engineering/production-smoke-test-report.md)
