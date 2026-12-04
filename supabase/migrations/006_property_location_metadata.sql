@@ -10,15 +10,15 @@ alter table public.properties
   add column if not exists location_updated_at timestamptz;
 
 comment on column public.properties.latitude is
-  'Optional WGS84 latitude (-90 to 90). For demo properties, stores approximate neighbourhood centroids only, never exact residential street addresses.';
+  'Optional WGS84 latitude (-90 to 90). For demo properties, stores approximate locality representative points only, never exact residential street addresses.';
 comment on column public.properties.longitude is
-  'Optional WGS84 longitude (-180 to 180). For demo properties, stores approximate neighbourhood centroids only, never exact residential street addresses.';
+  'Optional WGS84 longitude (-180 to 180). For demo properties, stores approximate locality representative points only, never exact residential street addresses.';
 comment on column public.properties.location_precision is
   'Precision classification: verified, neighborhood_demo, or city_center_demo (NULL when coordinates are unset).';
 comment on column public.properties.coordinate_source is
-  'Attribution and provenance label for stored coordinates (e.g., OSM Nominatim node/way identifier).';
+  'Attribution and provenance label for stored coordinates (1 to 160 trimmed characters when coordinates exist; NULL when coordinates are unset).';
 comment on column public.properties.location_updated_at is
-  'Timestamp of the last location metadata assignment or update.';
+  'Database-managed timestamp of the last location metadata assignment or update (NULL when coordinates are unset).';
 
 /* 2. Add idempotent integrity constraints */
 do $$
@@ -90,20 +90,24 @@ begin
   if not exists (
     select 1
     from pg_constraint
-    where conname = 'chk_properties_coordinate_source_length'
+    where conname = 'chk_properties_coordinate_source_when_located'
       and conrelid = 'public.properties'::regclass
   ) then
     alter table public.properties
-      add constraint chk_properties_coordinate_source_length
+      add constraint chk_properties_coordinate_source_when_located
       check (
-        coordinate_source is null
-        or char_length(trim(coordinate_source)) between 1 and 160
+        (latitude is null and coordinate_source is null)
+        or (
+          latitude is not null
+          and coordinate_source is not null
+          and char_length(trim(coordinate_source)) between 1 and 160
+        )
       );
   end if;
 end
 $$;
 
-/* 3. Maintain location_updated_at automatically when location fields are inserted or modified */
+/* 3. Enforce database-managed location_updated_at on INSERT and UPDATE */
 create or replace function public.sync_property_location_updated_at()
 returns trigger
 language plpgsql
@@ -111,9 +115,12 @@ set search_path = public
 as $$
 begin
   if tg_op = 'INSERT' then
-    if new.latitude is not null and new.location_updated_at is null then
+    if new.latitude is null then
+      new.location_updated_at = null;
+    else
       new.location_updated_at = now();
     end if;
+
     return new;
   end if;
 
@@ -121,11 +128,14 @@ begin
      or new.longitude is distinct from old.longitude
      or new.location_precision is distinct from old.location_precision
      or new.coordinate_source is distinct from old.coordinate_source then
+
     if new.latitude is null then
       new.location_updated_at = null;
     else
       new.location_updated_at = now();
     end if;
+  else
+    new.location_updated_at = old.location_updated_at;
   end if;
 
   return new;
