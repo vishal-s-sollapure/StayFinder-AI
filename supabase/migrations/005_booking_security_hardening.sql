@@ -16,11 +16,11 @@ declare
   v_nightly_price_inr integer;
   v_today_utc date := (now() at time zone 'UTC')::date;
   v_nights integer;
-  v_expected_subtotal integer;
-  v_expected_prep_fee constant integer := 650;
-  v_expected_service_fee integer;
-  v_expected_gst integer;
-  v_expected_total integer;
+  v_expected_subtotal bigint;
+  v_expected_prep_fee constant bigint := 650;
+  v_expected_service_fee bigint;
+  v_expected_gst bigint;
+  v_expected_total bigint;
 begin
   if new.is_demo_booking is distinct from true then
     raise exception 'Only simulated demo bookings (is_demo_booking = true) are permitted';
@@ -28,6 +28,10 @@ begin
 
   if new.status not in ('confirmed_demo', 'draft_estimate', 'pending_demo') then
     raise exception 'Invalid initial booking status: %', new.status;
+  end if;
+
+  if new.check_in is null or new.check_out is null then
+    raise exception 'Check-in and check-out dates are required';
   end if;
 
   if new.check_in < v_today_utc then
@@ -52,11 +56,11 @@ begin
     raise exception 'Bookings are only permitted for published properties';
   end if;
 
-  if new.guests < 1 or new.guests > v_max_guests then
-    raise exception 'Guest count (%) exceeds property capacity (%)', new.guests, v_max_guests;
+  if new.guests is null or new.guests < 1 or new.guests > v_max_guests then
+    raise exception 'Guest count (%) must be between 1 and property capacity (%)', new.guests, v_max_guests;
   end if;
 
-  if new.nightly_rate_inr <> v_nightly_price_inr then
+  if new.nightly_rate_inr is null or new.nightly_rate_inr <> v_nightly_price_inr then
     raise exception 'Nightly tariff (%) must match published stay tariff (%)', new.nightly_rate_inr, v_nightly_price_inr;
   end if;
 
@@ -66,28 +70,28 @@ begin
     raise exception 'Night count (%) does not match check-in and check-out dates (%)', new.nights, v_nights;
   end if;
 
-  v_expected_subtotal := v_nightly_price_inr * v_nights;
-  v_expected_service_fee := round(v_expected_subtotal::numeric * 0.08)::integer;
-  v_expected_gst := round(v_expected_subtotal::numeric * 0.12)::integer;
+  v_expected_subtotal := v_nightly_price_inr::bigint * v_nights::bigint;
+  v_expected_service_fee := round(v_expected_subtotal::numeric * 0.08)::bigint;
+  v_expected_gst := round(v_expected_subtotal::numeric * 0.12)::bigint;
   v_expected_total := v_expected_subtotal + v_expected_prep_fee + v_expected_service_fee + v_expected_gst;
 
-  if new.subtotal_inr is not null and new.subtotal_inr <> v_expected_subtotal then
+  if new.subtotal_inr is not null and new.subtotal_inr::bigint <> v_expected_subtotal then
     raise exception 'Subtotal (%) does not match nightly rate * nights (%)', new.subtotal_inr, v_expected_subtotal;
   end if;
 
-  if new.preparation_fee_inr is not null and new.preparation_fee_inr <> v_expected_prep_fee then
+  if new.preparation_fee_inr is not null and new.preparation_fee_inr::bigint <> v_expected_prep_fee then
     raise exception 'Preparation fee must equal % INR', v_expected_prep_fee;
   end if;
 
-  if new.service_fee_inr is not null and new.service_fee_inr <> v_expected_service_fee then
+  if new.service_fee_inr is not null and new.service_fee_inr::bigint <> v_expected_service_fee then
     raise exception 'Service fee (%) does not match expected fee (%)', new.service_fee_inr, v_expected_service_fee;
   end if;
 
-  if new.estimated_gst_inr is not null and new.estimated_gst_inr <> v_expected_gst then
+  if new.estimated_gst_inr is not null and new.estimated_gst_inr::bigint <> v_expected_gst then
     raise exception 'Estimated GST (%) does not match expected tax (%)', new.estimated_gst_inr, v_expected_gst;
   end if;
 
-  if new.total_estimate_inr <> v_expected_total then
+  if new.total_estimate_inr is null or new.total_estimate_inr::bigint <> v_expected_total then
     raise exception 'Total estimate (%) does not match authoritative INR breakdown (%)', new.total_estimate_inr, v_expected_total;
   end if;
 
