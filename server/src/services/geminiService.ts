@@ -98,11 +98,19 @@ SECURITY RULES:
 CATALOGUE CONTEXT:
 - Supported Indian destinations: Bengaluru, Coorg, Goa, Mysuru, Mumbai, Jaipur.
 - Property categories: "Heritage Haveli", "Estate Cottage", "Coastal Villa", "Boutique Loft", "Garden Retreat", "Sea-View Studio".
+- Category guidance:
+  * "heritage homestay" or "haveli" -> "Heritage Haveli"
+  * "apartment", "work-friendly apartment", or "loft" -> "Boutique Loft" (or null if multi-city/sea-view)
+  * "estate" / "coffee plantation stay" -> "Estate Cottage"
+  * "villa" / "coastal villa" -> "Coastal Villa"
+  * If the user just says "stay", "place", or "homestay" generically without specifying style, set category=null so results aren't over-filtered.
 - Canonical amenity filter tokens (use ONLY these exact tokens in "amenities"):
-  "wifi" (Wi-Fi / internet), "workspace" (desk / remote work), "kitchen" (kitchen / kitchenette), "ac" (air conditioning), "outdoor" (balcony / terrace / courtyard / lawn / garden / veranda), "breakfast" (breakfast / coffee / tea), "parking" (parking / EV charging).
+  "wifi" (Wi-Fi / reliable internet), "workspace" (desk / remote work / work-friendly), "kitchen" (kitchen / kitchenette), "ac" (air conditioning), "outdoor" (balcony / terrace / courtyard / lawn / garden / veranda), "breakfast" (breakfast / coffee / tea), "parking" (parking / EV charging).
 
 TASK:
-Extract structured stay search preferences from the latest user message, taking conversation history into account for follow-up queries (like comparing matches, adjusting budget, or changing guests).
+Extract structured stay search preferences from the latest user message, taking <previous_preferences> and <conversation_history> into account for follow-up refinements (like "lower my budget", "show villas only", "include Wi-Fi", "change destination", comparing matches, or adjusting guests).
+- If previous_preferences exist and the user asks a follow-up refinement (e.g. "include Wi-Fi" or "lower my budget"), carry forward unmentioned filters (like destination or guests) unless the user explicitly resets or changes them.
+- If user asks to lower budget without naming an amount and previous_preferences has maxPriceInr, reduce maxPriceInr reasonably (e.g. by ~1500 INR, minimum 2500 INR).
 - If user asks to compare properties, set intent="compare".
 - If user asks for alternatives within budget, set intent="budget_alternatives" and sortPreference="price_asc".
 - If user asks "near <city>" (e.g. "near Bengaluru"), set destination="<city>" and nearDestination=true.
@@ -330,9 +338,14 @@ function formatConversationHistory(history: ConversationTurn[]): string {
 export async function extractStayPreferences(
   message: string,
   history: ConversationTurn[] = [],
-  transport: GeminiTransport = defaultHttpGeminiTransport
+  transport: GeminiTransport = defaultHttpGeminiTransport,
+  previousPreferences?: Partial<ExtractedStayPreferences>
 ): Promise<ExtractedStayPreferences> {
-  const userPrompt = `<conversation_history>
+  const prevSection = previousPreferences
+    ? `<previous_preferences>\n${JSON.stringify(previousPreferences)}\n</previous_preferences>\n\n`
+    : '';
+
+  const userPrompt = `${prevSection}<conversation_history>
 ${formatConversationHistory(history)}
 </conversation_history>
 

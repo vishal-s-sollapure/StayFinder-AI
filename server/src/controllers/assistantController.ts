@@ -3,7 +3,10 @@ import {
   runAssistantDiscovery,
   type AssistantQueryResult,
 } from '../services/assistantService';
-import type { ConversationTurn } from '../services/geminiService';
+import type {
+  ConversationTurn,
+  ExtractedStayPreferences,
+} from '../services/geminiService';
 import type { ApiSuccessResponse } from '../types/api';
 
 const STARTER_SUGGESTIONS = [
@@ -31,12 +34,17 @@ export async function postAssistantQuery(
   next: NextFunction
 ): Promise<void> {
   try {
-    const { message, history } = (req.validatedBody ?? {}) as {
+    const { message, history, previousPreferences } = (req.validatedBody ?? {}) as {
       message: string;
       history?: ConversationTurn[];
+      previousPreferences?: Partial<ExtractedStayPreferences>;
     };
 
-    const result = await runAssistantDiscovery({ message, history });
+    const result = await runAssistantDiscovery({
+      message,
+      history,
+      previousPreferences,
+    });
 
     const payload: ApiSuccessResponse<AssistantQueryResult> = {
       success: true,

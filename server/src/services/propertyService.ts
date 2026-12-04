@@ -180,7 +180,7 @@ export function mapPropertyRow(row: PropertyRow): {
   };
 }
 
-function matchesAmenityFilter(
+export function matchesAmenityFilter(
   propertyAmenities: string[],
   requestedAmenity: string,
   amenityMeta?: NormalizedAmenity[]

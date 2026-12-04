@@ -4,6 +4,9 @@ import {
   getAssistantSuggestions,
   postAssistantQuery,
 } from '../../controllers/assistantController';
+import {
+  extractedPreferencesSchema,
+} from '../../services/geminiService';
 import { createRateLimiter } from '../../middleware/rateLimit';
 import { validateBody } from '../../middleware/validate';
 
@@ -23,6 +26,7 @@ const assistantQuerySchema = z
       )
       .max(8, 'Conversation history is limited to the last 8 turns.')
       .optional(),
+    previousPreferences: extractedPreferencesSchema.partial().optional(),
   })
   .strict();
 
