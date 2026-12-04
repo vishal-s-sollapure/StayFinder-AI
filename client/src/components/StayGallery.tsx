@@ -130,15 +130,26 @@ export function StayGallery({ property }: StayGalleryProps) {
             {activeFrame.title} · {property.city}
           </span>
 
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(true)}
-            aria-label="Open larger gallery view"
-            className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-full border border-sand/90 bg-ivory/95 px-3 py-1 text-[11px] font-medium text-charcoal shadow-sm backdrop-blur-sm transition-colors hover:border-terracotta hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-          >
-            <Expand className="h-3 w-3" aria-hidden="true" />
-            <span className="hidden sm:inline">Enlarge</span>
-          </button>
+          <div className="absolute bottom-3.5 right-3.5 flex items-center gap-2">
+            {activeFrame.id !== 'exterior' && (
+              <button
+                type="button"
+                onClick={() => setActiveId('exterior')}
+                className="rounded-full border border-sand/90 bg-ivory/95 px-3 py-1 text-[11px] font-medium text-charcoal shadow-sm backdrop-blur-sm transition-colors hover:border-terracotta hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+              >
+                Main view
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label="Open larger gallery view"
+              className="inline-flex items-center gap-1.5 rounded-full border border-sand/90 bg-ivory/95 px-3 py-1 text-[11px] font-medium text-charcoal shadow-sm backdrop-blur-sm transition-colors hover:border-terracotta hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            >
+              <Expand className="h-3 w-3" aria-hidden="true" />
+              <span className="hidden sm:inline">Enlarge</span>
+            </button>
+          </div>
         </div>
 
         <div className="hidden grid-cols-2 gap-2 md:col-span-5 md:grid md:h-[380px]">
@@ -148,7 +159,11 @@ export function StayGallery({ property }: StayGalleryProps) {
               <button
                 key={frame.id}
                 type="button"
-                onClick={() => setActiveId(frame.id)}
+                onClick={() =>
+                  setActiveId((prev) =>
+                    prev === frame.id ? 'exterior' : frame.id
+                  )
+                }
                 aria-pressed={isActive}
                 aria-label={`Select ${frame.title} view`}
                 className={`group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terracotta ${
@@ -173,7 +188,7 @@ export function StayGallery({ property }: StayGalleryProps) {
                     className="h-full w-full transition-transform duration-300 group-hover:scale-[1.04]"
                   />
                 )}
-                <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-sand/80 bg-ivory/92 px-2.5 py-0.5 text-[10px] font-medium text-charcoal backdrop-blur-sm">
+                <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-sand/90 bg-ivory/95 px-2.5 py-0.5 text-[10px] font-semibold text-charcoal shadow-sm backdrop-blur-sm">
                   {frame.title}
                 </span>
               </button>
