@@ -78,6 +78,14 @@ Zero existing user profiles, wishlist items, or bookings were altered, and zero 
 
 ---
 
-## 5. Pending Next Phase: Migration `005` Hardening (Designed, Not Executed)
+## 5. Migration `005` Hardening Execution & Live Verification (`12/12 PASS`)
 
-A minimal additive hardening migration has been prepared at [005_booking_security_hardening.sql](file:///c:/Users/VISHAL/OneDrive/Desktop/StayFinder-AI/supabase/migrations/005_booking_security_hardening.sql) (pending review and approval before execution).
+[005_booking_security_hardening.sql](file:///c:/Users/VISHAL/OneDrive/Desktop/StayFinder-AI/supabase/migrations/005_booking_security_hardening.sql) was executed in Supabase SQL Editor (`Success. No rows returned`) and verified via [verify_phase6_005.ts](file:///C:/Users/VISHAL/.gemini/antigravity/brain/39d5dac1-901b-412b-b538-f9acf223df0b/scratch/verify_phase6_005.ts) (`PORT=5007`, **12/12 PASSED, 0/12 FAILED**):
+
+- **Trigger Execution After `REVOKE EXECUTE` (`PASS`):** `confirmed_demo`, `booking_reference`, `nights`, itemized INR fields, `idempotency_key`, and authoritative `cancelled_at` all persist cleanly via Express & DB triggers (`Checks 1–3`).
+- **PostgreSQL `23505` Concurrency (`PASS`):** 5 simultaneous direct Supabase `INSERT` calls yielded `1` insert success and `4` `23505` rejections (`Check 4`).
+- **Direct PostgREST Forgery & Validation Rejections (`PASS`):** `nightly_rate_inr = 1`, forged `total_estimate_inr`, past `check_in`, and `NULL check_in` all rejected explicitly by `enforce_booking_insert_invariants()` (`Checks 5–7`).
+- **Update & Cancellation Hardening (`PASS`):** Downgrading `confirmed_demo` → `pending_demo`, setting `cancelled_at` on active rows, wiping `cancelled_at` on cancelled rows, and reopening cancelled rows all rejected (`Check 8`).
+- **`DELETE` Denial (`PASS`):** Direct `authenticated` `DELETE` on `bookings` rejected with PostgreSQL `42501` (`Check 9`).
+- **Legacy `001`, Cross-User, Anon & Regression (`PASS`):** Legacy `pending_demo` read/cancel (`Check 10`), anon `42501` / cross-user `404` / unpublished rejection (`Check 11`), and Phase 1–5 APIs (`Check 12`) all passed.
+- **Post-Cleanup Row Counts:** Identical to baseline (`{"destinations": 6, "properties": 12, "profiles": 1, "wishlists": 3, "bookings": 0}`).
