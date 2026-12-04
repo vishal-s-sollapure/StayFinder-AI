@@ -25,11 +25,11 @@ export function DemoNoticeBanner({
         <span className="font-semibold text-charcoal">
           Demonstration Catalogue:
         </span>{' '}
-        All stays, tariffs, and destinations shown here are seeded demonstration
-        records for Phase 2 preview and do not represent live bookable listings.
+        Stays, tariffs, and reviews shown here are seeded demonstration records
+        and do not represent live real-time inventory.
         {source === 'fallback'
-          ? ' Showing local demonstration catalogue (backend API not connected).'
-          : ' Loaded from the StayFinder AI REST API.'}
+          ? ' Showing local demonstration fallback (API offline).'
+          : ' Loaded via StayFinder AI REST API.'}
       </p>
     </div>
   );

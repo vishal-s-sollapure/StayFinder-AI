@@ -37,6 +37,7 @@ export default {
       boxShadow: {
         card: '0 10px 30px -12px rgba(41, 39, 34, 0.08)',
         'card-hover': '0 18px 38px -14px rgba(41, 39, 34, 0.14)',
+        pill: '0 16px 40px -14px rgba(41, 39, 34, 0.14)',
       },
     },
   },

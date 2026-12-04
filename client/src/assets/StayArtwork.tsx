@@ -1,8 +1,16 @@
 import type { DestinationSlug } from '../types/stay';
 
+export type StayArtworkScene =
+  | 'exterior'
+  | 'courtyard'
+  | 'interior'
+  | 'veranda'
+  | 'setting';
+
 interface StayArtworkProps {
   variant: DestinationSlug;
   label: string;
+  scene?: StayArtworkScene;
   className?: string;
 }
 
@@ -14,8 +22,11 @@ interface StayArtworkProps {
 export function StayArtwork({
   variant,
   label,
+  scene = 'exterior',
   className = '',
 }: StayArtworkProps) {
+  const uid = `${variant}-${scene}`;
+
   return (
     <div
       className={`relative overflow-hidden bg-ivory-muted ${className}`}
@@ -25,17 +36,71 @@ export function StayArtwork({
       <svg
         viewBox="0 0 480 320"
         className="h-full w-full object-cover"
+        preserveAspectRatio="xMidYMid slice"
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <linearGradient id={`sky-${variant}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`sky-${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#F8F5EF" />
             <stop offset="100%" stopColor="#EAE0D2" />
           </linearGradient>
         </defs>
-        <rect width="480" height="320" fill={`url(#sky-${variant})`} />
+        <rect width="480" height="320" fill={`url(#sky-${uid})`} />
 
-        {variant === 'jaipur' && (
+        {scene === 'interior' && (
+          <g>
+            <rect width="480" height="320" fill="#F4EDE1" />
+            <rect x="0" y="232" width="480" height="88" fill="#D8C7B0" opacity="0.65" />
+            <path d="M56 232 V78 C56 50 96 36 132 36 C168 36 208 50 208 78 V232 Z" fill="#FCFBF8" stroke="#D8C7B0" strokeWidth="3" />
+            <circle cx="132" cy="96" r="24" fill="#A65F45" opacity="0.22" />
+            <path d="M56 176 Q132 152 208 176" stroke="#657563" strokeWidth="2.5" fill="none" opacity="0.6" />
+            <rect x="248" y="138" width="176" height="94" rx="14" fill="#FCFBF8" stroke="#292722" strokeWidth="2" />
+            <rect x="262" y="152" width="68" height="44" rx="8" fill="#A65F45" opacity="0.82" />
+            <rect x="342" y="152" width="68" height="44" rx="8" fill="#657563" opacity="0.62" />
+            <rect x="258" y="208" width="156" height="24" rx="6" fill="#292722" opacity="0.88" />
+            <rect x="292" y="64" width="88" height="54" rx="6" fill="#FCFBF8" stroke="#D8C7B0" strokeWidth="2" />
+            <circle cx="336" cy="91" r="14" fill="#A65F45" opacity="0.7" />
+          </g>
+        )}
+
+        {scene === 'courtyard' && (
+          <g>
+            <rect width="480" height="320" fill="#EFE8DA" />
+            <rect x="44" y="42" width="392" height="218" rx="8" fill="#FCFBF8" stroke="#D8C7B0" strokeWidth="2" />
+            <path d="M106 260 V132 C106 102 154 88 190 88 C226 88 274 102 274 132 V260 Z" fill="#A65F45" opacity="0.86" />
+            <path d="M132 260 V146 C132 126 160 116 190 116 C220 116 248 126 248 146 V260 Z" fill="#F8F5EF" />
+            <rect x="304" y="132" width="88" height="88" rx="44" fill="#657563" opacity="0.28" />
+            <rect x="320" y="148" width="56" height="56" rx="28" fill="#657563" opacity="0.45" />
+            <rect x="0" y="256" width="480" height="64" fill="#D8C7B0" opacity="0.7" />
+            <circle cx="386" cy="84" r="18" fill="#A65F45" opacity="0.35" />
+          </g>
+        )}
+
+        {scene === 'veranda' && (
+          <g>
+            <path d="M0 198 Q120 156 260 184 T480 166 L480 320 L0 320 Z" fill="#657563" opacity="0.35" />
+            <rect x="0" y="232" width="480" height="88" fill="#D8C7B0" opacity="0.72" />
+            <rect x="64" y="44" width="14" height="212" fill="#292722" opacity="0.86" />
+            <rect x="402" y="44" width="14" height="212" fill="#292722" opacity="0.86" />
+            <rect x="44" y="28" width="392" height="22" rx="4" fill="#8A4932" />
+            <circle cx="240" cy="146" r="46" fill="#FCFBF8" stroke="#D8C7B0" strokeWidth="2" />
+            <rect x="148" y="198" width="184" height="16" rx="8" fill="#A65F45" />
+            <rect x="166" y="214" width="10" height="36" fill="#292722" />
+            <rect x="304" y="214" width="10" height="36" fill="#292722" />
+          </g>
+        )}
+
+        {scene === 'setting' && (
+          <g>
+            <circle cx="352" cy="88" r="38" fill="#A65F45" opacity="0.24" />
+            <path d="M0 182 Q130 122 250 164 T480 144 L480 320 L0 320 Z" fill="#657563" opacity="0.38" />
+            <path d="M0 226 Q160 186 300 220 T480 202 L480 320 L0 320 Z" fill="#657563" opacity="0.65" />
+            <path d="M0 268 Q180 248 340 272 T480 262 L480 320 L0 320 Z" fill="#4A5748" />
+            <path d="M196 276 Q226 218 274 202" stroke="#F8F5EF" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.7" />
+          </g>
+        )}
+
+        {scene === 'exterior' && variant === 'jaipur' && (
           <g>
             <circle cx="370" cy="82" r="34" fill="#D8C7B0" opacity="0.7" />
             <path d="M0 245 Q120 220 260 238 T480 230 L480 320 L0 320 Z" fill="#D8C7B0" />
@@ -51,7 +116,7 @@ export function StayArtwork({
           </g>
         )}
 
-        {variant === 'coorg' && (
+        {scene === 'exterior' && variant === 'coorg' && (
           <g>
             <circle cx="115" cy="78" r="28" fill="#F8F5EF" />
             <path d="M0 198 Q120 128 240 176 T480 156 L480 320 L0 320 Z" fill="#657563" opacity="0.48" />
@@ -64,7 +129,7 @@ export function StayArtwork({
           </g>
         )}
 
-        {variant === 'goa' && (
+        {scene === 'exterior' && variant === 'goa' && (
           <g>
             <circle cx="366" cy="86" r="32" fill="#A65F45" opacity="0.28" />
             <path d="M0 236 Q160 224 320 234 T480 226 L480 320 L0 320 Z" fill="#657563" opacity="0.32" />
@@ -79,7 +144,7 @@ export function StayArtwork({
           </g>
         )}
 
-        {variant === 'bengaluru' && (
+        {scene === 'exterior' && variant === 'bengaluru' && (
           <g>
             <circle cx="96" cy="112" r="56" fill="#657563" opacity="0.28" />
             <circle cx="144" cy="128" r="42" fill="#657563" opacity="0.38" />
@@ -94,7 +159,7 @@ export function StayArtwork({
           </g>
         )}
 
-        {variant === 'mysuru' && (
+        {scene === 'exterior' && variant === 'mysuru' && (
           <g>
             <path d="M0 246 Q240 218 480 246 L480 320 L0 320 Z" fill="#D8C7B0" opacity="0.55" />
             <rect x="108" y="146" width="264" height="130" fill="#FCFBF8" stroke="#D8C7B0" strokeWidth="2" />
@@ -107,7 +172,7 @@ export function StayArtwork({
           </g>
         )}
 
-        {variant === 'mumbai' && (
+        {scene === 'exterior' && variant === 'mumbai' && (
           <g>
             <circle cx="116" cy="84" r="30" fill="#D8C7B0" opacity="0.85" />
             <path d="M0 250 Q120 240 240 250 T480 244 L480 320 L0 320 Z" fill="#657563" opacity="0.32" />
