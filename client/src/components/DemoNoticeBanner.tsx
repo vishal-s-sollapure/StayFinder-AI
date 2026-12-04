@@ -40,17 +40,17 @@ export function DemoNoticeBanner({
   return (
     <div
       role="status"
-      className={`flex items-center justify-between gap-3 rounded-[14px] border border-sand bg-ivory-soft/90 text-xs text-charcoal-muted ${
+      className={`flex items-center justify-between gap-3 border border-[#1F2720]/12 bg-[#EBE7DF]/65 text-xs text-[#1F2720]/70 ${
         compact ? 'px-3.5 py-2' : 'px-4 py-2.5'
       }`}
     >
       <div className="flex min-w-0 items-center gap-2">
         <Info
-          className="h-3.5 w-3.5 shrink-0 text-terracotta"
+          className="h-3.5 w-3.5 shrink-0 text-[#4A5D4E]"
           aria-hidden="true"
         />
         <p className="leading-snug">
-          <span className="font-semibold text-charcoal">
+          <span className="font-medium text-[#1F2720]">
             Demonstration catalogue:
           </span>{' '}
           Illustrative photography, seeded stays, and INR tariffs are preview

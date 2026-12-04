@@ -569,16 +569,16 @@ export function SearchResultsPage() {
           )}
 
           {loading ? (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <div
                   key={item}
-                  className="aspect-[4/3] animate-pulse rounded-2xl border border-sand bg-ivory-soft"
+                  className="aspect-[3/4] animate-pulse bg-[#EBE7DF]"
                 />
               ))}
             </div>
           ) : displayedProperties.length > 0 ? (
-            <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
               {displayedProperties.map((property) => (
                 <PropertyCard
                   key={property.id}
@@ -589,7 +589,7 @@ export function SearchResultsPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-sand bg-ivory-soft p-10 text-center">
+            <div className="border border-[#1F2720]/12 bg-[#FFFFFF] p-10 text-center">
               <p className="font-display text-2xl font-semibold text-charcoal">
                 No demonstration stays match those filters
               </p>
