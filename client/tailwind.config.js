@@ -4,44 +4,53 @@ export default {
   theme: {
     extend: {
       colors: {
+        limestone: {
+          DEFAULT: '#F6F4EF',
+          white: '#FFFFFF',
+          sand: '#EBE7DF',
+        },
+        olive: {
+          DEFAULT: '#2E3A2F',
+          hover: '#1F2720',
+          charcoal: '#1F2720',
+          sage: '#4A5D4E',
+        },
+        /* Backward-compatible semantic token aliases mapped cleanly to Limestone & Olive */
         ivory: {
-          DEFAULT: '#E6EAE3',
-          soft: '#F2F4EF',
-          muted: '#DCE2D8',
+          DEFAULT: '#F6F4EF',
+          soft: '#FFFFFF',
+          muted: '#EBE7DF',
         },
         charcoal: {
-          DEFAULT: '#1A211C',
-          soft: '#354038',
-          muted: '#5A655D',
+          DEFAULT: '#1F2720',
+          soft: '#3B463C',
+          muted: '#5D665E',
         },
         terracotta: {
-          DEFAULT: '#9A5B3E',
-          dark: '#824A30',
-          light: '#EDE2DC',
+          DEFAULT: '#2E3A2F',
+          dark: '#1F2720',
+          light: '#EBE7DF',
         },
         sand: {
-          DEFAULT: '#CBD2C5',
-          light: '#DCE2D8',
-          dark: '#AEB7A9',
+          DEFAULT: '#DDD7CC',
+          light: '#EBE7DF',
+          dark: '#C4BCB0',
         },
         sage: {
-          DEFAULT: '#3B6E52',
-          dark: '#2D553F',
-          light: '#DCE5DE',
+          DEFAULT: '#4A5D4E',
+          dark: '#2E3A2F',
+          light: '#EBE7DF',
+          900: '#2E3A2F',
         },
       },
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
       },
-      borderRadius: {
-        editorial: '16px',
-        'editorial-lg': '18px',
-      },
       boxShadow: {
-        card: '0 8px 24px -12px rgba(26, 33, 28, 0.09)',
-        'card-hover': '0 16px 36px -14px rgba(26, 33, 28, 0.14)',
-        pill: '0 12px 32px -12px rgba(26, 33, 28, 0.12)',
+        card: '0 10px 30px -15px rgba(31, 39, 32, 0.08)',
+        'card-hover': '0 18px 42px -16px rgba(31, 39, 32, 0.14)',
+        pill: '0 20px 50px -15px rgba(31, 39, 32, 0.14)',
       },
     },
   },

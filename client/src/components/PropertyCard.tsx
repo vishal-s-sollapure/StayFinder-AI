@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Star } from 'lucide-react';
+import { ArrowRight, Heart, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useWishlist } from '../hooks/useWishlist';
 import { formatInr } from '../services/stayService';
@@ -49,7 +49,7 @@ export function PropertyCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[16px] border border-sand bg-ivory-soft shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-sand-dark hover:shadow-card-hover">
-      {/* 1. Property Image & Accessible Wishlist Control */}
+      {/* 1. Editorial Property Image */}
       <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-sand bg-ivory-muted">
         <Link
           to={detailHref}
@@ -94,11 +94,28 @@ export function PropertyCard({
         </div>
       </div>
 
-      {/* Linen Surface Card Body — Structured Hierarchy */}
-      <div className="flex flex-1 flex-col justify-between p-4">
+      {/* Editorial Rooms & Suites Inspired Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div className="space-y-1.5">
+          {/* Top Category Kicker + View Details Micro-Link */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-sage">
+              {property.category}
+            </span>
+            <Link
+              to={detailHref}
+              className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-charcoal-muted transition-colors duration-150 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            >
+              <span>View Details</span>
+              <ArrowRight
+                className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+
           {/* 2. Property Name */}
-          <h3 className="font-display text-[19px] font-semibold leading-snug tracking-[-0.01em] text-charcoal">
+          <h3 className="font-display text-[20px] font-semibold leading-snug tracking-[-0.01em] text-charcoal">
             <Link
               to={detailHref}
               className="rounded transition-colors duration-150 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
@@ -107,15 +124,13 @@ export function PropertyCard({
             </Link>
           </h3>
 
-          {/* 3. Location & Property Type */}
-          <p className="truncate text-xs font-medium text-charcoal-muted">
-            {property.neighborhood}, {property.city} · {property.category}
-          </p>
-
-          {/* 4. Rating & Demo-Data Disclosure */}
-          <div className="flex items-center justify-between gap-2 text-xs">
+          {/* 3. Location + 4. Rating & Demo Disclosure */}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+            <span className="truncate font-medium text-charcoal-muted">
+              {property.neighborhood}, {property.city}
+            </span>
             <span
-              className="price-amount inline-flex items-center gap-1 font-medium text-charcoal"
+              className="price-amount inline-flex shrink-0 items-center gap-1 font-medium text-charcoal"
               title="Seeded catalogue rating"
             >
               <Star
@@ -124,9 +139,6 @@ export function PropertyCard({
               />
               <span>{property.rating.toFixed(2)}</span>
               <span className="text-charcoal-muted">({property.reviewCount})</span>
-            </span>
-            <span className="text-[11px] text-charcoal-muted">
-              Up to {property.maxGuests} {property.maxGuests === 1 ? 'guest' : 'guests'} · Demo listing
             </span>
           </div>
 
@@ -138,22 +150,23 @@ export function PropertyCard({
           )}
         </div>
 
-        {/* 6. Clear INR Nightly Price */}
-        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-sand pt-2.5">
-          <p className="nightly-price text-sm text-charcoal">
-            <strong className="font-semibold">
+        {/* 6. Clear INR Nightly Price & Demo Capacity Footer */}
+        <div className="mt-3.5 flex items-baseline justify-between gap-2 border-t border-sand pt-2.5">
+          <p className="nightly-price text-xs text-charcoal-muted">
+            Starting from{' '}
+            <strong className="text-sm font-semibold text-charcoal">
               {formatInr(property.nightlyPriceInr)}
             </strong>{' '}
-            <span className="text-xs text-charcoal-muted">/ night</span>
+            <span>/ night</span>
           </p>
 
           {nightsCount && nightsCount > 0 ? (
             <span className="price text-[11px] font-semibold text-sage">
-              {formatInr(property.nightlyPriceInr * nightsCount)} demo subtotal
+              {formatInr(property.nightlyPriceInr * nightsCount)} demo total
             </span>
           ) : (
             <span className="text-[11px] text-charcoal-muted">
-              {property.bedrooms} {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}
+              Up to {property.maxGuests} · Demo
             </span>
           )}
         </div>

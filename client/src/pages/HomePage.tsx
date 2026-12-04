@@ -180,28 +180,71 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero + Marketplace Search */}
-      <section className="border-b border-sand bg-ivory">
-        <div className="mx-auto max-w-7xl px-4 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-8 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta">
+      {/* Editorial Asymmetric Hero + Layered Stay Photography */}
+      <section className="relative overflow-hidden border-b border-sand bg-ivory">
+        {/* Desktop Editorial Architectural Backdrop with Smooth Sage Canvas Feather */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] lg:block"
+        >
+          <img
+            src="/images/stays/assagao-laterite-house.jpg"
+            alt=""
+            className="h-full w-full object-cover object-center opacity-85"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, #E6EAE3 0%, rgba(230, 234, 227, 0.94) 24%, rgba(230, 234, 227, 0.45) 58%, rgba(230, 234, 227, 0.14) 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-28"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(230, 234, 227, 0) 0%, #E6EAE3 100%)',
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-7 pt-6 sm:px-6 sm:pb-9 sm:pt-9 lg:px-8">
+          {/* Asymmetric Left Editorial Headline */}
+          <div className="max-w-2xl text-left">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft/95 px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               Curated Indian Stay Discovery
             </span>
 
-            <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-tight text-charcoal sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.04] tracking-tight text-charcoal sm:text-5xl lg:text-[3.75rem]">
               Discover better stays.{' '}
-              <span className="text-terracotta">Plan smarter trips.</span>
+              <span className="block text-terracotta sm:inline">
+                Plan smarter trips.
+              </span>
             </h1>
 
-            <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-charcoal-soft sm:text-base">
-              Explore design-forward Indian villas, coffee-estate cottages, and
-              heritage courtyards—with clear INR pricing and AI-assisted stay
-              matching.
+            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-charcoal-soft sm:text-base">
+              Architectural Indian villas, coffee-estate cottages, and heritage
+              courtyards—with clear INR tariffs and grounded AI stay matching.
             </p>
           </div>
 
-          <div className="mx-auto mt-5 max-w-5xl space-y-2.5">
+          {/* Mobile/Tablet Framed Architectural Teaser */}
+          <div className="mt-4 overflow-hidden rounded-[16px] border border-sand bg-ivory-soft shadow-card lg:hidden">
+            <div className="relative aspect-[16/7] w-full overflow-hidden">
+              <img
+                src="/images/stays/assagao-laterite-house.jpg"
+                alt="Illustrative Goan courtyard villa atmosphere"
+                className="h-full w-full object-cover object-center"
+              />
+              <span className="absolute bottom-2.5 left-3 rounded-full border border-sand bg-ivory-soft/95 px-2.5 py-0.5 text-[10px] font-medium text-charcoal">
+                Illustrative coastal sanctuary · Goa
+              </span>
+            </div>
+          </div>
+
+          {/* Grounded Horizontal Search & AI Vibe Bar */}
+          <div className="mt-5 max-w-5xl space-y-2.5 lg:mt-6">
             <SearchBar />
             <VibeSearchPanel />
           </div>
@@ -209,7 +252,7 @@ export function HomePage() {
           {/* Category Quick-Browse Bar */}
           <nav
             aria-label="Browse stays by category"
-            className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:flex-wrap sm:justify-center"
+            className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:flex-wrap"
           >
             {CATEGORY_BAR.map((item, idx) => {
               const Icon = item.icon;

@@ -3,25 +3,27 @@
 @tailwind utilities;
 
 :root {
-  /* Backgrounds */
-  --bg-canvas: #E6EAE3;
-  --bg-surface: #F2F4EF;
-  --bg-subtle: #DCE2D8;
+  /* Backgrounds & Surfaces */
+  --bg-canvas: #F6F4EF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EBE7DF;
 
   /* Borders */
-  --border-subtle: #CBD2C5;
+  --border-subtle: rgba(31, 39, 32, 0.14);
 
-  /* Typography */
-  --text-primary: #1A211C;
-  --text-secondary: #5A655D;
+  /* Typography & Hierarchy */
+  --text-primary: #1F2720;
+  --text-secondary: rgba(31, 39, 32, 0.7);
+  --text-muted: rgba(31, 39, 32, 0.5);
+  --heading-sage: #4A5D4E;
 
-  /* Primary accent */
-  --accent-primary: #9A5B3E;
-  --accent-primary-hover: #824A30;
-  --accent-primary-text: #FFFFFF;
+  /* Primary Olive CTA */
+  --accent-primary: #2E3A2F;
+  --accent-primary-hover: #1F2720;
+  --accent-primary-text: #F6F4EF;
 
-  /* Secondary accent */
-  --accent-secondary: #3B6E52;
+  /* Secondary Sage Accent */
+  --accent-secondary: #4A5D4E;
 }
 
 @layer base {
@@ -56,19 +58,19 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-6 py-3 text-sm font-medium text-[var(--accent-primary-text)] transition-colors duration-200 hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 bg-[#2E3A2F] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#F6F4EF] transition-colors duration-200 hover:bg-[#1F2720] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5D4E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F4EF] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-terracotta {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors duration-200 hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 bg-[#2E3A2F] px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FFFFFF] transition-colors duration-200 hover:bg-[#1F2720] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5D4E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F4EF] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-sand bg-ivory-soft px-5 py-2.5 text-sm font-medium text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-ivory-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 border border-[#1F2720]/20 bg-[#FFFFFF] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#1F2720] transition-colors duration-200 hover:border-[#2E3A2F] hover:bg-[#EBE7DF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5D4E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F4EF] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-[14px] border border-sand bg-ivory-soft px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted transition-colors duration-200 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20;
+    @apply w-full border border-[#1F2720]/20 bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1F2720] placeholder:text-[#1F2720]/45 transition-colors duration-200 focus:border-[#2E3A2F] focus:outline-none focus:ring-1 focus:ring-[#2E3A2F]/30;
   }
 }
 
