@@ -5,29 +5,29 @@ export default {
     extend: {
       colors: {
         ivory: {
-          DEFAULT: '#FAF7F2',
-          soft: '#FFFFFF',
-          muted: '#F3EDE3',
+          DEFAULT: '#E6EAE3',
+          soft: '#F2F4EF',
+          muted: '#DCE2D8',
         },
         charcoal: {
-          DEFAULT: '#1E1B18',
-          soft: '#46403A',
-          muted: '#6B635B',
+          DEFAULT: '#1A211C',
+          soft: '#354038',
+          muted: '#5A655D',
         },
         terracotta: {
           DEFAULT: '#9A5B3E',
-          dark: '#7E472E',
-          light: '#F6ECE7',
+          dark: '#824A30',
+          light: '#EDE2DC',
         },
         sand: {
-          DEFAULT: '#E8E0D5',
-          light: '#F2ECE3',
-          dark: '#CFC3B3',
+          DEFAULT: '#CBD2C5',
+          light: '#DCE2D8',
+          dark: '#AEB7A9',
         },
         sage: {
-          DEFAULT: '#3F5E4D',
-          dark: '#2F493B',
-          light: '#EBF1ED',
+          DEFAULT: '#3B6E52',
+          dark: '#2D553F',
+          light: '#DCE5DE',
         },
       },
       fontFamily: {
@@ -39,9 +39,9 @@ export default {
         'editorial-lg': '18px',
       },
       boxShadow: {
-        card: '0 8px 24px -12px rgba(30, 27, 24, 0.08)',
-        'card-hover': '0 16px 36px -14px rgba(30, 27, 24, 0.13)',
-        pill: '0 12px 32px -12px rgba(30, 27, 24, 0.12)',
+        card: '0 8px 24px -12px rgba(26, 33, 28, 0.09)',
+        'card-hover': '0 16px 36px -14px rgba(26, 33, 28, 0.14)',
+        pill: '0 12px 32px -12px rgba(26, 33, 28, 0.12)',
       },
     },
   },

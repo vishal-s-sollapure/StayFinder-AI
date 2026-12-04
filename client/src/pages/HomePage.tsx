@@ -181,27 +181,27 @@ export function HomePage() {
   return (
     <div>
       {/* Hero + Marketplace Search */}
-      <section className="border-b border-sand/80 bg-ivory">
-        <div className="mx-auto max-w-7xl px-4 pb-10 pt-9 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
+      <section className="border-b border-sand bg-ivory">
+        <div className="mx-auto max-w-7xl px-4 pb-7 pt-5 sm:px-6 sm:pb-9 sm:pt-8 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta-dark">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               Curated Indian Stay Discovery
             </span>
 
-            <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-charcoal sm:text-5xl lg:text-6xl">
+            <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.06] tracking-tight text-charcoal sm:text-5xl lg:text-[3.5rem]">
               Discover better stays.{' '}
-              <span className="text-terracotta-dark">Plan smarter trips.</span>
+              <span className="text-terracotta">Plan smarter trips.</span>
             </h1>
 
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-soft sm:text-base">
+            <p className="mx-auto mt-2.5 max-w-2xl text-sm leading-relaxed text-charcoal-soft sm:text-base">
               Explore design-forward Indian villas, coffee-estate cottages, and
               heritage courtyards—with clear INR pricing and AI-assisted stay
               matching.
             </p>
           </div>
 
-          <div className="mx-auto mt-7 max-w-5xl space-y-3">
+          <div className="mx-auto mt-5 max-w-5xl space-y-2.5">
             <SearchBar />
             <VibeSearchPanel />
           </div>
@@ -209,7 +209,7 @@ export function HomePage() {
           {/* Category Quick-Browse Bar */}
           <div
             aria-label="Browse stays by category"
-            className="mt-7 flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none sm:justify-center"
+            className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:justify-center"
           >
             {CATEGORY_BAR.map((item) => {
               const Icon = item.icon;
@@ -220,10 +220,10 @@ export function HomePage() {
                 <Link
                   key={item.label}
                   to={to}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-sand bg-ivory-soft px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-terracotta-light/60 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-ivory-muted hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
                 >
                   <Icon
-                    className="h-3.5 w-3.5 text-terracotta-dark"
+                    className="h-3.5 w-3.5 text-terracotta"
                     aria-hidden="true"
                   />
                   <span>{item.label}</span>
@@ -235,7 +235,7 @@ export function HomePage() {
       </section>
 
       {/* Transparency Strip */}
-      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
         <DemoNoticeBanner source={activeSource} />
       </div>
 

@@ -427,7 +427,7 @@ export function AssistantPage() {
                   if (entry.role === 'user') {
                     return (
                       <div key={entry.id} className="flex justify-end">
-                        <div className="max-w-[90%] rounded-[16px] rounded-br-sm bg-charcoal px-4 py-2.5 text-xs leading-relaxed text-ivory sm:text-sm">
+                        <div className="max-w-[90%] rounded-[16px] rounded-br-sm bg-charcoal px-4 py-2.5 text-xs leading-relaxed text-white sm:text-sm">
                           {entry.text}
                         </div>
                       </div>
@@ -676,7 +676,7 @@ export function AssistantPage() {
                             {(matchedCriteria ?? []).slice(0, 3).map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-full border border-sand bg-ivory px-2 py-0.5 text-[10px] font-medium text-charcoal-soft"
+                                className="rounded-full border border-sage/30 bg-sage-light px-2.5 py-0.5 text-[10px] font-medium text-sage-dark"
                               >
                                 {tag}
                               </span>

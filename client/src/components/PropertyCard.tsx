@@ -48,9 +48,9 @@ export function PropertyCard({
   const photoUrl = getPropertyPhotoUrl(property);
 
   return (
-    <article className="group flex flex-col">
+    <article className="group flex flex-col overflow-hidden rounded-[16px] border border-sand bg-ivory-soft shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-sand-dark hover:shadow-card-hover">
       {/* Image-First Editorial Media Container */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-sand/90 bg-ivory-muted shadow-card transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-card-hover">
+      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-sand/60 bg-ivory-muted">
         <Link
           to={detailHref}
           aria-label={`View details for ${property.title}`}
@@ -67,7 +67,7 @@ export function PropertyCard({
 
         {/* Top Category Tag & Accessible Wishlist Control */}
         <div className="pointer-events-none absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-sand/90 bg-ivory/95 px-2.5 py-1 text-[11px] font-medium tracking-wide text-charcoal shadow-sm backdrop-blur-sm">
+          <span className="rounded-full border border-sand bg-ivory-soft/95 px-2.5 py-1 text-[11px] font-medium tracking-wide text-charcoal shadow-sm backdrop-blur-sm">
             {property.category}
           </span>
 
@@ -87,7 +87,7 @@ export function PropertyCard({
             className={`pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-sm transition-all active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
               saved
                 ? 'border-terracotta bg-terracotta-light text-terracotta-dark'
-                : 'border-sand/90 bg-ivory/95 text-charcoal hover:scale-105 hover:border-terracotta hover:text-terracotta-dark'
+                : 'border-sand bg-ivory-soft/95 text-charcoal hover:scale-105 hover:border-terracotta hover:text-terracotta-dark'
             }`}
           >
             <Heart
@@ -98,15 +98,15 @@ export function PropertyCard({
         </div>
       </div>
 
-      {/* Crisp Editorial Metadata */}
-      <div className="mt-3.5 flex flex-1 flex-col justify-between px-0.5">
+      {/* Crisp Botanical Linen Card Body */}
+      <div className="flex flex-1 flex-col justify-between p-4">
         <div>
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="truncate font-medium text-charcoal-soft">
               {property.neighborhood}, {property.city}
             </span>
             <span
-              className="inline-flex shrink-0 items-center gap-1 font-medium text-charcoal"
+              className="inline-flex shrink-0 items-center gap-1 font-medium tabular-nums text-charcoal"
               title="Catalogue listing rating"
             >
               <Star
@@ -135,8 +135,8 @@ export function PropertyCard({
           </p>
         </div>
 
-        <div className="mt-2.5 flex items-baseline justify-between gap-2 pt-0.5">
-          <p className="text-sm text-charcoal">
+        <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-sand/60 pt-2.5">
+          <p className="text-sm tabular-nums text-charcoal">
             <strong className="font-semibold">
               {formatInr(property.nightlyPriceInr)}
             </strong>{' '}
@@ -144,7 +144,7 @@ export function PropertyCard({
           </p>
 
           {nightsCount && nightsCount > 0 ? (
-            <span className="text-[11px] font-medium text-sage-dark">
+            <span className="text-[11px] font-semibold tabular-nums text-sage">
               {formatInr(property.nightlyPriceInr * nightsCount)} demo subtotal
             </span>
           ) : (

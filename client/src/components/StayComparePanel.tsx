@@ -193,7 +193,7 @@ export function StayComparePanel({
                     {selectedProperties.map((property) => (
                       <td
                         key={property.slug}
-                        className="px-2 py-3 text-sm font-semibold text-charcoal"
+                        className="px-2 py-3 text-sm font-semibold tabular-nums text-charcoal"
                       >
                         {formatInr(property.nightlyPriceInr)}{' '}
                         <span className="text-xs font-normal text-charcoal-muted">
@@ -312,7 +312,7 @@ export function StayComparePanel({
                       <p className="text-[10px] uppercase text-charcoal-muted">
                         Demo Rate
                       </p>
-                      <p className="font-semibold text-charcoal">
+                      <p className="font-semibold tabular-nums text-charcoal">
                         {formatInr(property.nightlyPriceInr)}
                       </p>
                     </div>

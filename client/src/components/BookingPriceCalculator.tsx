@@ -231,28 +231,28 @@ export function BookingPriceCalculator({
 
             <div className="flex items-center justify-between text-charcoal-soft">
               <span>Demo stay preparation fee</span>
-              <span className="font-medium text-charcoal">
+              <span className="font-medium tabular-nums text-charcoal">
                 {formatInr(estimate.demoPreparationFeeInr)}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-charcoal-soft">
               <span>Demo platform service fee (8%)</span>
-              <span className="font-medium text-charcoal">
+              <span className="font-medium tabular-nums text-charcoal">
                 {formatInr(estimate.demoServiceFeeInr)}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-charcoal-soft">
               <span>Estimated GST (12% demo)</span>
-              <span className="font-medium text-charcoal">
+              <span className="font-medium tabular-nums text-charcoal">
                 {formatInr(estimate.demoGstInr)}
               </span>
             </div>
 
             <div className="flex items-center justify-between border-t border-sand pt-3 text-base font-semibold text-charcoal">
               <span>Estimated Demo Total</span>
-              <span>{formatInr(estimate.totalEstimateInr)}</span>
+              <span className="tabular-nums">{formatInr(estimate.totalEstimateInr)}</span>
             </div>
           </div>
         )
@@ -275,7 +275,7 @@ export function BookingPriceCalculator({
           }
           navigate(reviewPath);
         }}
-        className="btn-primary mt-5 w-full"
+        className="btn-terracotta mt-5 w-full"
       >
         <span>Reserve Demo Stay</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

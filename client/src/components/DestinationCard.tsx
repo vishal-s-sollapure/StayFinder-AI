@@ -52,14 +52,14 @@ export function DestinationCard({ destination }: DestinationCardProps) {
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-sand/70 pt-3.5 text-xs">
-          <span className="text-charcoal-muted">
+          <span className="tabular-nums text-charcoal-muted">
             Demo avg.{' '}
             <strong className="font-semibold text-charcoal">
               {formatInr(destination.averageNightlyInr)}
             </strong>{' '}
             / night
           </span>
-          <span className="font-medium text-sage-dark">
+          <span className="font-medium text-sage">
             {destination.propertyCount ?? 2} stays
           </span>
         </div>

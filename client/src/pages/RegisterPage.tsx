@@ -96,8 +96,8 @@ export function RegisterPage() {
 
   return (
     <section className="mx-auto max-w-md px-4 py-12 sm:px-6 sm:py-16">
-      <div className="rounded-3xl border border-sand bg-ivory-soft p-6 shadow-card sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-terracotta-dark">
+      <div className="rounded-[18px] border border-sand bg-ivory-soft p-6 shadow-card sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
           Join StayFinder AI
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
@@ -242,7 +242,7 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="btn-primary w-full"
+              className="btn-terracotta w-full rounded-[14px]"
             >
               {submitting ? 'Creating account...' : 'Create account'}
               {!submitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}

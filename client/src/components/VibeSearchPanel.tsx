@@ -10,10 +10,19 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiHttpError } from '../services/apiClient';
 import { queryStayAssistant } from '../services/assistantService';
 
-const VIBE_EXAMPLES = [
-  'A peaceful villa in Coorg for four guests under ₹8,000 per night',
-  'A heritage homestay in Jaipur with a courtyard',
-  'A work-friendly apartment in Bengaluru with reliable Wi-Fi',
+const VIBE_EXAMPLES: Array<{ label: string; prompt: string }> = [
+  {
+    label: 'Coorg villa · 4 guests < ₹8,000',
+    prompt: 'A peaceful villa in Coorg for four guests under ₹8,000 per night',
+  },
+  {
+    label: 'Jaipur courtyard haveli',
+    prompt: 'A heritage homestay in Jaipur with a courtyard',
+  },
+  {
+    label: 'Bengaluru loft with Wi-Fi',
+    prompt: 'A work-friendly apartment in Bengaluru with reliable Wi-Fi',
+  },
 ];
 
 export function VibeSearchPanel() {
@@ -64,7 +73,7 @@ export function VibeSearchPanel() {
   };
 
   return (
-    <div className="rounded-[18px] border border-sand bg-ivory-soft p-3.5 shadow-card sm:p-4">
+    <div className="rounded-[18px] border border-sand bg-ivory-soft p-3 shadow-card sm:p-3.5">
       <form
         onSubmit={handleSubmit}
         role="search"
@@ -110,7 +119,7 @@ export function VibeSearchPanel() {
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-[14px] bg-charcoal px-5 py-2 text-xs font-semibold text-ivory transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta sm:text-sm"
+          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-[14px] bg-charcoal px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-terracotta-dark disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta sm:text-sm"
         >
           {loading ? (
             <>
@@ -119,29 +128,29 @@ export function VibeSearchPanel() {
             </>
           ) : (
             <>
-              <Sparkles className="h-3.5 w-3.5 text-sand" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-terracotta-light" aria-hidden="true" />
               <span>Find with AI</span>
             </>
           )}
         </button>
       </form>
 
-      {/* Accessible Example Vibe Prompts */}
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      {/* Concise Single-Line Friendly Example Vibe Chips */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted">
           Try a vibe:
         </span>
-        {VIBE_EXAMPLES.map((example) => (
+        {VIBE_EXAMPLES.map((item) => (
           <button
-            key={example}
+            key={item.label}
             type="button"
             disabled={loading}
             onClick={() => {
-              void runVibeSearch(example);
+              void runVibeSearch(item.prompt);
             }}
-            className="rounded-full border border-sand bg-ivory px-3 py-1 text-left text-[11px] font-medium text-charcoal-soft transition-colors hover:border-terracotta hover:text-terracotta-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            className="rounded-full border border-sand bg-ivory-muted/80 px-3 py-1 text-left text-[11px] font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-ivory-muted hover:text-terracotta-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
           >
-            {example}
+            {item.label}
           </button>
         ))}
       </div>
