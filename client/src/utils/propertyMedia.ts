@@ -1,4 +1,4 @@
-import type { ArtworkVariant, DestinationSlug, Property } from '../types/stay';
+import type { DestinationSlug, Property } from '../types/stay';
 
 /**
  * Curated local editorial architectural & hospitality photography assets
@@ -57,21 +57,6 @@ const DESTINATION_COMPANION_MAP: Record<DestinationSlug, [string, string]> = {
   ],
 };
 
-const ARTWORK_FALLBACK_PHOTO: Record<ArtworkVariant, string> = {
-  'bengaluru-loft': '/images/stays/indiranagar-canopy-loft.jpg',
-  'bengaluru-garden': '/images/stays/sadashivanagar-garden-annex.jpg',
-  'coorg-estate': '/images/stays/pollibetta-arabica-veranda.jpg',
-  'coorg-cabin': '/images/stays/madikeri-cedar-ridge.jpg',
-  'goa-villa': '/images/stays/assagao-laterite-house.jpg',
-  'goa-heritage': '/images/stays/fontainhas-ochre-suite.jpg',
-  'mysuru-courtyard': '/images/stays/gokulam-sandstone-courtyard.jpg',
-  'mysuru-terrace': '/images/stays/nazarbad-chamundi-terrace.jpg',
-  'mumbai-bandra': '/images/stays/bandra-pali-seabreeze-studio.jpg',
-  'mumbai-deco': '/images/stays/colaba-art-deco-residence.jpg',
-  'jaipur-haveli': '/images/stays/civil-lines-sandstone-haveli.jpg',
-  'jaipur-terrace': '/images/stays/c-scheme-terracotta-terrace.jpg',
-};
-
 export function getPropertyPhotoUrl(
   propertyOrSlug: Pick<Property, 'slug' | 'artworkVariant'> | string
 ): string | undefined {
@@ -80,18 +65,18 @@ export function getPropertyPhotoUrl(
   }
   return (
     PROPERTY_PHOTO_MAP[propertyOrSlug.slug] ??
-    ARTWORK_FALLBACK_PHOTO[propertyOrSlug.artworkVariant]
+    DESTINATION_PHOTO_MAP[propertyOrSlug.artworkVariant]
   );
 }
 
 export function getDestinationPhotoUrl(
   slug: DestinationSlug | string,
-  fallbackVariant?: ArtworkVariant
+  fallbackVariant?: DestinationSlug
 ): string | undefined {
   if (slug in DESTINATION_PHOTO_MAP) {
     return DESTINATION_PHOTO_MAP[slug as DestinationSlug];
   }
-  return fallbackVariant ? ARTWORK_FALLBACK_PHOTO[fallbackVariant] : undefined;
+  return fallbackVariant ? DESTINATION_PHOTO_MAP[fallbackVariant] : undefined;
 }
 
 export function getRegionalCompanionPhotoUrl(

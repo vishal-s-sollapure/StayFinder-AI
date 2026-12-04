@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import type { ArtworkVariant } from '../types/stay';
 import { StayArtwork } from '../assets/StayArtwork';
+import type { DestinationSlug } from '../types/stay';
 
 interface StayPhotoProps {
   src?: string;
   alt: string;
-  artworkVariant: ArtworkVariant;
+  artworkVariant: DestinationSlug;
   className?: string;
   imgClassName?: string;
   loading?: 'lazy' | 'eager';
