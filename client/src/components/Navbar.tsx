@@ -94,8 +94,8 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand/80 bg-ivory/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-sand bg-ivory/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Brand Identity */}
         <Link
           to="/"
@@ -124,7 +124,7 @@ export function Navbar() {
               <Link
                 key={item.label}
                 to={item.to}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
                   item.isActive
                     ? 'bg-charcoal text-ivory'
                     : 'text-charcoal-soft hover:bg-ivory-muted hover:text-charcoal'
@@ -133,7 +133,7 @@ export function Navbar() {
                 <Icon
                   className={`h-3.5 w-3.5 ${
                     item.label === 'AI Assistant' && !item.isActive
-                      ? 'text-terracotta-dark'
+                      ? 'text-terracotta'
                       : ''
                   }`}
                   aria-hidden="true"
@@ -270,10 +270,10 @@ export function Navbar() {
       </div>
 
       {/* Tablet Compact Category Bar (md to xl) */}
-      <div className="hidden border-t border-sand/50 bg-ivory-soft/70 md:block xl:hidden">
+      <div className="hidden border-t border-sand/70 bg-ivory-soft/80 md:block xl:hidden">
         <nav
           aria-label="Stay categories"
-          className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-6 py-2"
+          className="mx-auto flex max-w-7xl items-center justify-center gap-1.5 overflow-x-auto px-6 py-2 scrollbar-none"
         >
           {navItems.map((item) => {
             const Icon = item.icon;

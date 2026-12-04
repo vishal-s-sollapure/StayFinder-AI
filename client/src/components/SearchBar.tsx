@@ -95,19 +95,19 @@ export function SearchBar({
       aria-label="Search stays in India"
     >
       <div
-        className={`rounded-3xl border border-sand bg-ivory-soft shadow-pill transition-shadow focus-within:border-sand-dark lg:rounded-full ${
-          compact ? 'p-3 lg:px-4 lg:py-2.5' : 'p-3.5 lg:px-5 lg:py-3'
+        className={`rounded-[18px] border border-sand bg-ivory-soft shadow-pill transition-all duration-200 focus-within:border-terracotta/70 focus-within:shadow-card-hover ${
+          compact ? 'p-3 lg:px-4 lg:py-3' : 'p-4 lg:px-5 lg:py-3.5'
         }`}
       >
         <div className="grid gap-3 lg:grid-cols-12 lg:items-center lg:gap-0">
           {/* 1. WHERE */}
-          <div className="relative lg:col-span-4 lg:border-r lg:border-sand/70 lg:pr-4">
+          <div className="relative lg:col-span-3 lg:border-r lg:border-sand lg:pr-4">
             <label
               htmlFor="search-destination"
               className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted"
             >
               <MapPin
-                className="h-3.5 w-3.5 text-terracotta-dark"
+                className="h-3.5 w-3.5 text-terracotta"
                 aria-hidden="true"
               />
               Where
@@ -127,8 +127,8 @@ export function SearchBar({
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setShowSuggestions(false);
               }}
-              placeholder="Search destinations (Coorg, Goa, Jaipur...)"
-              className="w-full rounded-xl border border-sand/80 bg-ivory px-3 py-2 text-sm font-medium text-charcoal placeholder:font-normal placeholder:text-charcoal-muted focus:border-terracotta focus:outline-none lg:border-transparent lg:bg-transparent lg:px-0 lg:py-1"
+              placeholder="Coorg, Goa, Jaipur..."
+              className="w-full rounded-[14px] border border-sand bg-ivory px-3 py-2.5 text-sm font-medium text-charcoal placeholder:font-normal placeholder:text-charcoal-muted focus:border-terracotta focus:outline-none lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-1 lg:py-1"
             />
             <datalist id="indian-destinations">
               {DESTINATION_SUGGESTIONS.map((item) => (
@@ -140,7 +140,7 @@ export function SearchBar({
               <div
                 role="listbox"
                 aria-label="Suggested Indian destinations"
-                className="absolute left-0 top-full z-30 mt-3 w-full min-w-[260px] rounded-2xl border border-sand bg-ivory-soft p-2 shadow-card-hover"
+                className="absolute left-0 top-full z-30 mt-3 w-full min-w-[270px] rounded-[16px] border border-sand bg-ivory-soft p-2 shadow-card-hover"
               >
                 <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-charcoal-muted">
                   Curated Indian Destinations
@@ -188,17 +188,17 @@ export function SearchBar({
           </div>
 
           {/* 2. WHEN */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:col-span-4 lg:border-r lg:border-sand/70 lg:px-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5 lg:border-r lg:border-sand lg:px-4">
             <div>
               <label
                 htmlFor="search-checkin"
                 className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted"
               >
                 <Calendar
-                  className="h-3.5 w-3.5 text-terracotta-dark"
+                  className="h-3.5 w-3.5 text-terracotta"
                   aria-hidden="true"
                 />
-                When · Check-in
+                Check-in
               </label>
               <input
                 id="search-checkin"
@@ -213,7 +213,7 @@ export function SearchBar({
                   }
                   setDateError('');
                 }}
-                className="w-full rounded-xl border border-sand/80 bg-ivory px-3 py-2 text-xs font-medium text-charcoal focus:border-terracotta focus:outline-none lg:border-transparent lg:bg-transparent lg:px-0 lg:py-1 sm:text-sm"
+                className="w-full rounded-[14px] border border-sand bg-ivory px-3 py-2 text-xs font-medium text-charcoal focus:border-terracotta focus:outline-none lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-1 lg:py-1 sm:text-sm"
               />
             </div>
 
@@ -223,7 +223,7 @@ export function SearchBar({
                 className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted"
               >
                 <Calendar
-                  className="h-3.5 w-3.5 text-terracotta-dark"
+                  className="h-3.5 w-3.5 text-terracotta"
                   aria-hidden="true"
                 />
                 Check-out
@@ -237,7 +237,7 @@ export function SearchBar({
                   setCheckOut(e.target.value);
                   setDateError('');
                 }}
-                className="w-full rounded-xl border border-sand/80 bg-ivory px-3 py-2 text-xs font-medium text-charcoal focus:border-terracotta focus:outline-none lg:border-transparent lg:bg-transparent lg:px-0 lg:py-1 sm:text-sm"
+                className="w-full rounded-[14px] border border-sand bg-ivory px-3 py-2 text-xs font-medium text-charcoal focus:border-terracotta focus:outline-none lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-1 lg:py-1 sm:text-sm"
               />
             </div>
           </div>
@@ -249,16 +249,16 @@ export function SearchBar({
               className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted"
             >
               <Users
-                className="h-3.5 w-3.5 text-terracotta-dark"
+                className="h-3.5 w-3.5 text-terracotta"
                 aria-hidden="true"
               />
-              Who
+              Guests
             </label>
             <select
               id="search-guests"
               value={guests}
               onChange={(e) => setGuests(Number(e.target.value))}
-              className="w-full rounded-xl border border-sand/80 bg-ivory px-3 py-2 text-sm font-medium text-charcoal focus:border-terracotta focus:outline-none lg:border-transparent lg:bg-transparent lg:px-0 lg:py-1"
+              className="w-full rounded-[14px] border border-sand bg-ivory px-3 py-2 text-sm font-medium text-charcoal focus:border-terracotta focus:outline-none lg:rounded-lg lg:border-transparent lg:bg-transparent lg:px-1 lg:py-1"
             >
               {[1, 2, 3, 4, 5, 6].map((count) => (
                 <option key={count} value={count}>
@@ -272,7 +272,7 @@ export function SearchBar({
           <div className="lg:col-span-2 lg:flex lg:justify-end">
             <button
               type="submit"
-              className="btn-terracotta min-h-[44px] w-full px-5 py-2.5 text-sm lg:w-auto"
+              className="btn-terracotta min-h-[46px] w-full rounded-[14px] px-5 py-2.5 text-sm shadow-sm lg:w-full"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Search</span>
