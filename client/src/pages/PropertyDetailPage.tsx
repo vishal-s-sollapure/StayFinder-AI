@@ -6,17 +6,18 @@ import {
   Compass,
   Heart,
   MapPin,
+  ShieldCheck,
   Sparkles,
   Star,
   Users,
 } from 'lucide-react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
 import { BookingPriceCalculator } from '../components/BookingPriceCalculator';
 import { DemoNoticeBanner } from '../components/DemoNoticeBanner';
+import { StayGallery } from '../components/StayGallery';
 import { usePropertyDetail } from '../hooks/usePropertyDetail';
 import { useWishlist } from '../hooks/useWishlist';
-import { formatInr, getDestinationContext } from '../services/stayService';
+import { getDestinationContext } from '../services/stayService';
 
 export function PropertyDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,17 +33,13 @@ export function PropertyDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="h-5 w-48 animate-pulse rounded-full bg-ivory-muted" />
-        <div className="mt-6 h-10 w-2/3 animate-pulse rounded-2xl bg-ivory-muted" />
+        <div className="mt-5 h-10 w-2/3 animate-pulse rounded-2xl bg-ivory-muted" />
+        <div className="mt-6 h-[360px] animate-pulse rounded-3xl border border-sand bg-ivory-soft" />
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="aspect-[16/10] animate-pulse rounded-3xl border border-sand bg-ivory-soft" />
-            <div className="h-44 animate-pulse rounded-3xl border border-sand bg-ivory-soft" />
-          </div>
-          <div className="lg:col-span-5">
-            <div className="h-96 animate-pulse rounded-3xl border border-sand bg-ivory-soft" />
-          </div>
+          <div className="h-56 animate-pulse rounded-3xl border border-sand bg-ivory-soft lg:col-span-7" />
+          <div className="h-80 animate-pulse rounded-3xl border border-sand bg-ivory-soft lg:col-span-5" />
         </div>
       </div>
     );
@@ -81,7 +78,7 @@ export function PropertyDetailPage() {
   const destinationContext = getDestinationContext(property.destinationSlug);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
       {/* Breadcrumb & Back Link */}
       <nav
         aria-label="Breadcrumb"
@@ -123,8 +120,8 @@ export function PropertyDetailPage() {
         </Link>
       </nav>
 
-      {/* Title Header */}
-      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      {/* Title & Save Action */}
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-sand bg-ivory-soft px-3 py-1 text-xs font-semibold text-charcoal">
@@ -135,10 +132,10 @@ export function PropertyDetailPage() {
             </span>
           </div>
 
-          <h1 className="mt-3 font-display text-3xl font-semibold text-charcoal sm:text-5xl leading-tight">
+          <h1 className="mt-2.5 font-display text-3xl font-semibold leading-tight text-charcoal sm:text-5xl">
             {property.title}
           </h1>
-          <p className="mt-1.5 text-base text-charcoal-soft sm:text-lg">
+          <p className="mt-1 text-base text-charcoal-soft sm:text-lg">
             {property.subtitle}
           </p>
 
@@ -169,7 +166,7 @@ export function PropertyDetailPage() {
             void toggleWishlist(property.slug);
           }}
           aria-pressed={saved}
-          className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+          className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
             saved
               ? 'border-terracotta bg-terracotta-light text-terracotta-dark'
               : 'border-sand bg-ivory-soft text-charcoal hover:border-charcoal'
@@ -192,44 +189,56 @@ export function PropertyDetailPage() {
         </p>
       )}
 
+      {/* Large Multi-Scene Gallery */}
       <div className="mt-6">
+        <StayGallery property={property} />
+      </div>
+
+      <div className="mt-5">
         <DemoNoticeBanner source={source} compact />
       </div>
 
-      {/* Main Content Grid */}
+      {/* Main Content + Sticky Booking Sidebar */}
       <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-8 lg:col-span-7">
-          {/* Regional Visual Preview */}
-          <div className="overflow-hidden rounded-3xl border border-sand bg-ivory-soft shadow-card">
-            <div className="aspect-[16/10] w-full">
-              <StayArtwork
-                variant={property.artworkVariant}
-                label={`${property.title} architectural illustration for ${property.city}`}
-                className="h-full w-full"
-              />
+        <div className="space-y-6 lg:col-span-7">
+          {/* Quick Capacity Bar */}
+          <div className="grid grid-cols-1 gap-3 rounded-3xl border border-sand bg-ivory-soft p-5 text-sm sm:grid-cols-3">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-terracotta-light text-terracotta-dark">
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-semibold text-charcoal">
+                  Up to {property.maxGuests}{' '}
+                  {property.maxGuests === 1 ? 'guest' : 'guests'}
+                </p>
+                <p className="text-xs text-charcoal-muted">Maximum capacity</p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-sand/80 bg-ivory-soft p-4 text-xs sm:grid-cols-4 sm:p-5">
-              <div className="flex items-center gap-2 text-charcoal-soft">
-                <Users className="h-4 w-4 text-terracotta-dark" aria-hidden="true" />
-                <span>Up to {property.maxGuests} guests</span>
-              </div>
-              <div className="flex items-center gap-2 text-charcoal-soft">
-                <BedDouble className="h-4 w-4 text-terracotta-dark" aria-hidden="true" />
-                <span>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sage-light text-sage-dark">
+                <BedDouble className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-semibold text-charcoal">
                   {property.bedrooms}{' '}
                   {property.bedrooms === 1 ? 'bedroom' : 'bedrooms'}
-                </span>
+                </p>
+                <p className="text-xs text-charcoal-muted">Sleeping quarters</p>
               </div>
-              <div className="flex items-center gap-2 text-charcoal-soft">
-                <Bath className="h-4 w-4 text-terracotta-dark" aria-hidden="true" />
-                <span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-ivory-muted text-charcoal">
+                <Bath className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-semibold text-charcoal">
                   {property.bathrooms}{' '}
                   {property.bathrooms === 1 ? 'bathroom' : 'bathrooms'}
-                </span>
-              </div>
-              <div className="font-semibold text-charcoal">
-                {formatInr(property.nightlyPriceInr)} / night (demo)
+                </p>
+                <p className="text-xs text-charcoal-muted">Private bath</p>
               </div>
             </div>
           </div>
@@ -249,7 +258,10 @@ export function PropertyDetailPage() {
                   key={tag}
                   className="inline-flex items-center gap-1.5 rounded-full border border-sand bg-ivory px-3 py-1 text-xs font-medium text-charcoal-soft"
                 >
-                  <Sparkles className="h-3 w-3 text-terracotta-dark" aria-hidden="true" />
+                  <Sparkles
+                    className="h-3 w-3 text-terracotta-dark"
+                    aria-hidden="true"
+                  />
                   {tag}
                 </span>
               ))}
@@ -277,12 +289,12 @@ export function PropertyDetailPage() {
             </ul>
           </section>
 
-          {/* Regional Context (Reused from Seeded Destination Data) */}
+          {/* Neighbourhood & Region Context */}
           {destinationContext && (
             <section className="rounded-3xl border border-sand bg-ivory-muted/50 p-6 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-widest text-terracotta-dark">
-                  Neighbourhood & Region Context
+                  Neighbourhood &amp; Region Context
                 </p>
                 <span className="text-xs font-medium text-sage-dark">
                   Best season: {destinationContext.bestSeason}
@@ -306,10 +318,26 @@ export function PropertyDetailPage() {
               </div>
             </section>
           )}
+
+          {/* Simulated Booking Notice */}
+          <div className="flex items-start gap-3 rounded-3xl border border-sand bg-ivory-soft p-5 text-xs leading-relaxed text-charcoal-soft">
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-sage-dark"
+              aria-hidden="true"
+            />
+            <p>
+              <strong className="text-charcoal">
+                Simulated Reservation Guarantee:
+              </strong>{' '}
+              Selecting dates and clicking Reserve Demo Stay walks you through a
+              demonstration review and confirmation stored under your account. No
+              live room inventory is held and no payment is collected.
+            </p>
+          </div>
         </div>
 
         {/* Sticky Booking Price Calculator */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24">
+        <div className="lg:sticky lg:top-24 lg:col-span-5">
           <BookingPriceCalculator
             property={property}
             initialCheckIn={initialCheckIn}

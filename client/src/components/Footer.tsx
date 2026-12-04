@@ -12,27 +12,27 @@ const FOOTER_DESTINATIONS = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-sand bg-ivory-muted/60">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <footer className="border-t border-sand bg-ivory-muted/65">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
-          <div className="md:col-span-5 space-y-3">
+          <div className="space-y-3 md:col-span-5">
             <Link to="/" className="inline-flex items-center gap-3">
               <BrandMark className="h-8 w-8" />
               <span className="font-display text-xl font-semibold text-charcoal">
                 StayFinder AI
               </span>
             </Link>
-            <p className="text-sm font-medium text-charcoal">
+            <p className="text-sm font-semibold text-charcoal">
               Discover better stays. Plan smarter trips.
             </p>
             <p className="max-w-sm text-xs leading-relaxed text-charcoal-muted">
-              An original Indian accommodation discovery platform built in
-              controlled phases. Current phase showcases curated demonstration
-              stays and architecture foundations.
+              An AI-powered Indian accommodation discovery platform featuring
+              curated demonstration properties, transparent INR pricing, and
+              simulated bookings without live payments or live inventory claims.
             </p>
           </div>
 
-          <div className="md:col-span-4 space-y-3">
+          <div className="space-y-3 md:col-span-3">
             <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
               Indian Destinations
             </h2>
@@ -50,27 +50,51 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="md:col-span-3 space-y-3">
+          <div className="space-y-3 md:col-span-2">
             <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
-              Platform
+              Discover
             </h2>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  to="/"
-                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
-                >
-                  Overview
-                </Link>
-              </li>
               <li>
                 <Link
                   to="/search"
                   className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
                 >
-                  Search Demo Stays
+                  All Stays
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/search?category=Coastal+Villa"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  Villas
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/search?category=Boutique+Loft"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  Apartments
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/assistant"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  AI Assistant
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3 md:col-span-2">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              Trips & Account
+            </h2>
+            <ul className="space-y-2 text-sm">
               <li>
                 <Link
                   to="/wishlist"
@@ -81,10 +105,26 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  to="/assistant"
+                  to="/my-bookings"
                   className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
                 >
-                  AI Stay Assistant
+                  My Bookings
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/profile"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  Profile
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/login"
+                  className="text-charcoal-soft transition-colors hover:text-terracotta-dark"
+                >
+                  Sign in
                 </Link>
               </li>
             </ul>
@@ -92,11 +132,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-sand/80 pt-6 text-xs text-charcoal-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} StayFinder AI · Original Phase 3
-            Stay Discovery
-          </p>
-          <p>Demo listings only · Not real accommodation inventory</p>
+          <p>© 2026 StayFinder AI · Curated Indian Stay Discovery</p>
+          <p>Seeded demonstration listings only · No live reservations or payments</p>
         </div>
       </div>
     </footer>

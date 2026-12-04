@@ -1,250 +1,458 @@
-import { Compass, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { useMemo } from 'react';
+import {
+  ArrowRight,
+  Building2,
+  Compass,
+  HeartHandshake,
+  IndianRupee,
+  Palmtree,
+  ShieldCheck,
+  Sparkles,
+  Trees,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { StayArtwork } from '../assets/StayArtwork';
 import { DemoNoticeBanner } from '../components/DemoNoticeBanner';
 import { DestinationCard } from '../components/DestinationCard';
-import { PropertyCard } from '../components/PropertyCard';
+import { PropertyCarousel } from '../components/PropertyCarousel';
 import { SearchBar } from '../components/SearchBar';
 import { useDestinations } from '../hooks/useDestinations';
 import { useProperties } from '../hooks/useProperties';
+import type { DestinationSlug, PropertyCategory } from '../types/stay';
 
-const AI_CAPABILITIES = [
+const CATEGORY_BAR: Array<{
+  label: string;
+  category?: PropertyCategory;
+  icon: typeof Compass;
+}> = [
+  { label: 'All Stays', icon: Compass },
+  { label: 'Coastal Villas', category: 'Coastal Villa', icon: Palmtree },
+  { label: 'Estate Cottages', category: 'Estate Cottage', icon: Trees },
+  { label: 'Heritage Havelis', category: 'Heritage Haveli', icon: Building2 },
+  { label: 'Boutique Lofts', category: 'Boutique Loft', icon: Building2 },
+  { label: 'Garden Retreats', category: 'Garden Retreat', icon: Trees },
+  { label: 'Sea-View Studios', category: 'Sea-View Studio', icon: Palmtree },
+];
+
+const AI_PROMPT_EXAMPLES = [
+  'Peaceful villa in Coorg for 4 guests under ₹8,000',
+  'Workspace-friendly loft in Bengaluru with fast Wi-Fi',
+  'Suggest heritage stays in Jaipur or Mysuru',
+];
+
+const INSPIRATION_STORIES: Array<{
+  title: string;
+  region: string;
+  summary: string;
+  href: string;
+  variant: DestinationSlug;
+}> = [
   {
-    title: 'Natural-language stay matching',
-    description:
-      'Describe pace, sunlight, work setup, or family needs in plain language instead of toggling dozens of checkboxes.',
+    title: 'Misty mornings on Arabica estates',
+    region: 'Coorg · Western Ghats',
+    summary:
+      'Wake above cardamom slopes and shade-grown coffee plantations in timber-framed hillside cottages.',
+    href: '/search?destination=Coorg',
+    variant: 'coorg',
   },
   {
-    title: 'Season & regional context for India',
-    description:
-      'Planned itinerary guidance accounting for monsoon shifts, coffee harvest seasons in Kodagu, and quiet off-peak weeks.',
+    title: 'Sandstone courtyards & craft ateliers',
+    region: 'Jaipur · Rajasthan',
+    summary:
+      'Restored lime-plaster havelis and terracotta terraces tucked near Jaipur’s block-print studios.',
+    href: '/search?destination=Jaipur',
+    variant: 'jaipur',
   },
   {
-    title: 'Transparent INR trip budgeting',
+    title: 'Unhurried village lanes & coastal air',
+    region: 'Goa · Assagao & Fontainhas',
+    summary:
+      'Discover red laterite courtyards and restored Latin Quarter balconies away from noisy beachfront strips.',
+    href: '/search?destination=Goa',
+    variant: 'goa',
+  },
+];
+
+const TRUST_PILLARS = [
+  {
+    icon: Sparkles,
+    title: 'Grounded AI matching',
     description:
-      'Server-side Gemini orchestration (upcoming phase) will compare nightly tariffs against realistic travel routes without exposing keys.',
+      'Natural-language stay recommendations queried strictly against verified catalogue attributes—never hallucinated listings.',
+  },
+  {
+    icon: IndianRupee,
+    title: 'Transparent INR pricing',
+    description:
+      'Every stay shows nightly tariffs, preparation fee, estimated service charge, and estimated GST upfront in Indian Rupees.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Private account isolation',
+    description:
+      'Saved wishlists and simulated reservations run under Supabase Row-Level Security tied strictly to your signed-in account.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Honest demonstration data',
+    description:
+      'Every listing and booking flow is clearly labelled as curated demo data with zero hidden charges or live payment collection.',
   },
 ];
 
 export function HomePage() {
   const { destinations, source: destinationsSource } = useDestinations();
   const {
-    properties: featuredProperties,
+    properties: allProperties,
     loading: propertiesLoading,
     source: propertiesSource,
-  } = useProperties({ featured: true, sort: 'featured' });
+  } = useProperties({ sort: 'featured' });
 
   const activeSource =
     propertiesSource === 'api' || destinationsSource === 'api'
       ? 'api'
       : 'fallback';
 
+  const discoverySections = useMemo(() => {
+    const sections = [
+      {
+        id: 'bengaluru',
+        title: 'Popular stays in Bengaluru',
+        subtitle:
+          'Sunlit work-ready lofts and quiet leafy residences across Indiranagar and Sadashivanagar.',
+        exploreHref: '/search?destination=Bengaluru',
+        properties: allProperties.filter(
+          (p) => p.destinationSlug === 'bengaluru'
+        ),
+      },
+      {
+        id: 'goa',
+        title: 'Guest favourites in Goa',
+        subtitle:
+          'Frangipani-shaded laterite villas in Assagao and restored townhouses in Fontainhas.',
+        exploreHref: '/search?destination=Goa',
+        properties: allProperties.filter((p) => p.destinationSlug === 'goa'),
+      },
+      {
+        id: 'coorg',
+        title: 'Peaceful escapes in Coorg',
+        subtitle:
+          'Planters cottages and elevated cedar cabins set inside misty Kodagu highlands.',
+        exploreHref: '/search?destination=Coorg',
+        properties: allProperties.filter((p) => p.destinationSlug === 'coorg'),
+      },
+      {
+        id: 'weekend-villas',
+        title: 'Beautiful villas & heritage retreats for weekend trips',
+        subtitle:
+          'Spacious coastal villas, estate cottages, and sandstone havelis curated for unhurried getaways.',
+        exploreHref: '/search?category=Coastal+Villa',
+        properties: allProperties.filter((p) =>
+          ['Coastal Villa', 'Estate Cottage', 'Heritage Haveli'].includes(
+            p.category
+          )
+        ),
+      },
+      {
+        id: 'city-apartments',
+        title: 'Apartments & studios for city explorers',
+        subtitle:
+          'Walkable boutique lofts and sea-breeze studios across Bengaluru, Mumbai, Jaipur, and Mysuru.',
+        exploreHref: '/search?category=Boutique+Loft',
+        properties: allProperties.filter((p) =>
+          ['Boutique Loft', 'Sea-View Studio'].includes(p.category)
+        ),
+      },
+      {
+        id: 'under-5000',
+        title: 'Affordable stays under ₹5,000',
+        subtitle:
+          'Thoughtfully proportioned courtyard homes and rooftop suites offering standout INR value.',
+        exploreHref: '/search?maxPrice=5000',
+        properties: allProperties.filter((p) => p.nightlyPriceInr < 5000),
+      },
+    ];
+
+    return sections.filter((section) => section.properties.length > 0);
+  }, [allProperties]);
+
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative border-b border-sand/70 bg-gradient-to-b from-ivory to-ivory-muted/40">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8">
-          <div className="max-w-3xl space-y-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1.5 text-xs font-semibold tracking-wide text-terracotta-dark">
+      {/* Hero + Marketplace Rounded Search */}
+      <section className="border-b border-sand/70 bg-gradient-to-b from-ivory via-ivory to-ivory-muted/45">
+        <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta-dark">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              Curated Indian Stays · Warm Minimalism
+              Curated Indian Stay Discovery
             </span>
 
-            <h1 className="font-display text-4xl font-semibold tracking-tight text-charcoal sm:text-5xl lg:text-6xl leading-[1.08]">
-              Discover better stays.
-              <span className="block text-terracotta-dark">
-                Plan smarter trips.
-              </span>
+            <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-charcoal sm:text-5xl lg:text-6xl">
+              Discover better stays.{' '}
+              <span className="text-terracotta-dark">Plan smarter trips.</span>
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-charcoal-soft sm:text-lg">
-              StayFinder AI is an accommodation discovery platform shaped for
-              India—pairing architectural coffee-estate cottages, heritage
-              havelis, and coastal retreats with thoughtful trip planning.
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-soft sm:text-base">
+              Explore design-forward Indian villas, coffee-estate cottages, and
+              heritage courtyards—with clear INR pricing and AI-assisted stay
+              matching.
             </p>
           </div>
 
-          <div className="mt-8 sm:mt-10">
+          <div className="mx-auto mt-7 max-w-5xl">
             <SearchBar />
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-charcoal-muted">
-            <span className="font-semibold text-charcoal-soft">
-              Quick explore:
-            </span>
-            {['Bengaluru', 'Coorg', 'Goa', 'Mysuru', 'Mumbai', 'Jaipur'].map(
-              (city) => (
+          {/* Category Quick-Browse Bar */}
+          <div
+            aria-label="Browse stays by category"
+            className="mt-7 flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-none sm:justify-center"
+          >
+            {CATEGORY_BAR.map((item) => {
+              const Icon = item.icon;
+              const to = item.category
+                ? `/search?category=${encodeURIComponent(item.category)}`
+                : '/search';
+              return (
                 <Link
-                  key={city}
-                  to={`/search?destination=${encodeURIComponent(city)}`}
-                  className="rounded-full border border-sand bg-ivory-soft px-3 py-1 font-medium text-charcoal-soft transition-colors hover:border-terracotta hover:text-terracotta-dark"
+                  key={item.label}
+                  to={to}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-sand bg-ivory-soft px-4 py-2 text-xs font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-terracotta-light/60 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
                 >
-                  {city}
+                  <Icon
+                    className="h-3.5 w-3.5 text-terracotta-dark"
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
                 </Link>
-              )
-            )}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Featured Indian Destinations */}
+      {/* Transparency Strip */}
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <DemoNoticeBanner source={activeSource} compact />
+      </div>
+
+      {/* Horizontal Property Discovery Sections */}
+      <div className="pb-6 pt-2">
+        {propertiesLoading ? (
+          <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">
+            {[1, 2].map((sectionKey) => (
+              <div key={sectionKey} className="space-y-4">
+                <div className="h-7 w-64 animate-pulse rounded-xl bg-ivory-muted" />
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {[1, 2, 3, 4].map((cardKey) => (
+                    <div
+                      key={cardKey}
+                      className="aspect-[4/3] animate-pulse rounded-2xl border border-sand bg-ivory-soft"
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          discoverySections.map((section) => (
+            <PropertyCarousel
+              key={section.id}
+              title={section.title}
+              subtitle={section.subtitle}
+              properties={section.properties}
+              exploreHref={section.exploreHref}
+            />
+          ))
+        )}
+      </div>
+
+      {/* AI Stay Assistant Promotion */}
+      <section
+        id="ai-assistant"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8"
+      >
+        <div className="overflow-hidden rounded-[2rem] border border-sand bg-charcoal text-ivory shadow-card">
+          <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
+            <div className="space-y-5 lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1 text-xs font-medium text-sand">
+                <Sparkles
+                  className="h-3.5 w-3.5 text-terracotta"
+                  aria-hidden="true"
+                />
+                StayFinder AI Concierge
+              </span>
+
+              <h2 className="font-display text-3xl font-semibold leading-tight text-ivory sm:text-4xl lg:text-5xl">
+                Find a stay that matches your kind of trip.
+              </h2>
+
+              <p className="max-w-xl text-sm leading-relaxed text-sand/90 sm:text-base">
+                Tell us your destination, budget and preferences. Let AI help
+                you discover suitable stays.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/assistant"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand"
+                >
+                  <span>Explore with AI</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/search"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sand/35 px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-ivory/10"
+                >
+                  Browse all stays
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-3 lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-sand/80">
+                Try an example prompt
+              </p>
+              {AI_PROMPT_EXAMPLES.map((prompt) => (
+                <Link
+                  key={prompt}
+                  to={`/assistant?q=${encodeURIComponent(prompt)}`}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-sand/25 bg-ivory/5 px-4 py-3.5 text-xs text-ivory/95 transition-colors hover:border-terracotta hover:bg-ivory/10 sm:text-sm"
+                >
+                  <span>&ldquo;{prompt}&rdquo;</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-terracotta"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Indian Destinations */}
       <section
         id="destinations"
-        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-terracotta-dark">
-              Initial Demo Regions
+              Curated Regions
             </p>
             <h2 className="mt-1 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
-              Featured Indian destinations
+              Popular destinations across India
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-charcoal-soft">
-              Six contrasting landscapes—from Western Ghats coffee hills to
-              sandstone courtyards and coastal villages.
+            <p className="mt-1.5 max-w-xl text-sm text-charcoal-soft">
+              Six contrasting landscapes—from Western Ghats coffee highlands to
+              coastal villages and heritage courtyards.
             </p>
           </div>
           <Link
             to="/search"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta-dark transition-colors hover:text-charcoal"
           >
-            Explore all demo stays
+            <span>Explore all demo stays</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {destinations.map((destination) => (
             <DestinationCard key={destination.id} destination={destination} />
           ))}
         </div>
       </section>
 
-      {/* Featured Demonstration Accommodations */}
-      <section className="border-y border-sand/70 bg-ivory-muted/35">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-sage-dark">
-                Seeded Showcase
-              </p>
-              <h2 className="mt-1 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
-                Featured stays across India
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-charcoal-soft">
-                A curated preview of our demonstration catalogue with transparent
-                INR tariffs and calm architectural detail.
-              </p>
-            </div>
-            <Link to="/search" className="btn-secondary">
-              Filter & compare stays
-            </Link>
+      {/* Travel Inspiration */}
+      <section className="border-y border-sand/70 bg-ivory-muted/40">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-sage-dark">
+              Travel Inspiration
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
+              Regional notes for slower Indian journeys
+            </h2>
           </div>
 
-          <div className="mt-6">
-            <DemoNoticeBanner source={activeSource} compact />
+          <div className="mt-7 grid gap-6 md:grid-cols-3">
+            {INSPIRATION_STORIES.map((story) => (
+              <Link
+                key={story.title}
+                to={story.href}
+                className="group flex flex-col overflow-hidden rounded-3xl border border-sand bg-ivory-soft shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden">
+                  <StayArtwork
+                    variant={story.variant}
+                    scene="setting"
+                    label={`${story.title} — ${story.region}`}
+                    className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-terracotta-dark">
+                      {story.region}
+                    </p>
+                    <h3 className="mt-1 font-display text-2xl font-semibold text-charcoal">
+                      {story.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-charcoal-soft">
+                      {story.summary}
+                    </p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal group-hover:text-terracotta-dark">
+                    Explore stays in this region
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
-
-          {propertiesLoading ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="h-96 animate-pulse rounded-3xl border border-sand bg-ivory-soft"
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featuredProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
-      {/* AI Stay Assistant Introduction */}
-      <section
-        id="ai-assistant"
-        className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
-      >
-        <div className="overflow-hidden rounded-[2rem] border border-sand bg-charcoal text-ivory shadow-card">
-          <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-12">
-            <div className="space-y-5 lg:col-span-5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1.5 text-xs font-medium text-sand">
-                <Sparkles className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                Live · Server-Side Gemini Integration
-              </span>
-
-              <h2 className="font-display text-3xl font-semibold leading-tight text-ivory sm:text-4xl">
-                Meet the StayFinder AI Assistant
-              </h2>
-
-              <p className="text-sm leading-relaxed text-sand/90 sm:text-base">
-                Ask in plain language for INR budgets, group sizes, amenities,
-                or side-by-side comparisons—every stay recommendation is queried
-                directly from our Supabase catalogue.
-              </p>
-
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Link
-                  to="/assistant"
-                  className="inline-flex items-center gap-2 rounded-full bg-terracotta px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand"
-                >
-                  Open AI Stay Assistant
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <div className="flex items-start gap-2.5 rounded-2xl border border-sand/20 bg-ivory/5 p-3.5 text-xs text-sand">
-                <ShieldCheck
-                  className="mt-0.5 h-4 w-4 shrink-0 text-sage-light"
-                  aria-hidden="true"
-                />
-                <span>
-                  Gemini runs strictly on the Express backend. Extracted
-                  preferences are Zod-validated before querying Supabase—no keys
-                  or ungrounded prices ever reach the browser.
-                </span>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-7 lg:grid-cols-1">
-              {AI_CAPABILITIES.map((capability, index) => (
-                <div
-                  key={capability.title}
-                  className="rounded-2xl border border-sand/20 bg-ivory/5 p-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-terracotta/25 text-xs font-semibold text-sand">
-                      0{index + 1}
-                    </span>
-                    <h3 className="font-sans text-sm font-semibold text-ivory">
-                      {capability.title}
-                    </h3>
-                  </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-sand/85 sm:text-sm">
-                    {capability.description}
-                  </p>
-                </div>
-              ))}
-              <div className="sm:col-span-3 lg:col-span-1 flex flex-wrap gap-2 pt-1">
-                {[
-                  'Find a peaceful villa in Coorg for four people under ₹8,000 per night.',
-                  'Suggest family-friendly stays near Bengaluru.',
-                ].map((sample) => (
-                  <Link
-                    key={sample}
-                    to={`/assistant?q=${encodeURIComponent(sample)}`}
-                    className="rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1.5 text-xs text-sand transition-colors hover:border-sand hover:text-ivory"
-                  >
-                    Try: &ldquo;{sample}&rdquo;
-                  </Link>
-                ))}
-              </div>
-            </div>
+      {/* Why Choose StayFinder AI + Trust & Transparency */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-terracotta-dark">
+              Why Choose StayFinder AI
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-semibold text-charcoal sm:text-4xl">
+              Built for clarity, craft, and transparent trip planning
+            </h2>
           </div>
+          <p className="max-w-md text-xs leading-relaxed text-charcoal-muted">
+            Trust &amp; Transparency: All listings and reservations on this site
+            are simulated demonstrations. No real-time room inventory is held
+            and no payment is charged.
+          </p>
+        </div>
+
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {TRUST_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={pillar.title}
+                className="rounded-3xl border border-sand bg-ivory-soft p-6 shadow-card"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-terracotta-light text-terracotta-dark">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-display text-xl font-semibold text-charcoal">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-charcoal-soft sm:text-sm">
+                  {pillar.description}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
