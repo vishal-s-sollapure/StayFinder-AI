@@ -119,6 +119,7 @@ export function SearchBar({
               list="indian-destinations"
               value={destination}
               onFocus={() => setShowSuggestions(true)}
+              onClick={() => setShowSuggestions(true)}
               onChange={(e) => {
                 setDestination(e.target.value);
                 setShowSuggestions(true);
