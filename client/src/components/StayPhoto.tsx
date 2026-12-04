@@ -42,7 +42,7 @@ export function StayPhoto({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-ivory-muted ${className}`}>
+    <div className={`relative overflow-hidden bg-[#EBE7DF] ${className}`}>
       <img
         src={src}
         alt={alt}
@@ -51,7 +51,7 @@ export function StayPhoto({
         onError={() => setFailed(true)}
         className={`h-full w-full object-cover ${
           zoomOnHover
-            ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03]'
+            ? 'transition-transform duration-700 ease-out group-hover:scale-105'
             : ''
         } ${imgClassName}`}
       />

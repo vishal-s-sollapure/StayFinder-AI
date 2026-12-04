@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Heart, Star } from 'lucide-react';
+import { ArrowRight, Heart, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useWishlist } from '../hooks/useWishlist';
 import { formatInr } from '../services/stayService';
@@ -15,12 +15,14 @@ interface PropertyCardProps {
     guests?: number;
   };
   nightsCount?: number | null;
+  matchLabel?: string;
 }
 
 export function PropertyCard({
   property,
   searchContext,
   nightsCount,
+  matchLabel,
 }: PropertyCardProps) {
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [toggling, setToggling] = useState(false);
@@ -46,15 +48,16 @@ export function PropertyCard({
     : `/stays/${property.slug}`;
 
   const photoUrl = getPropertyPhotoUrl(property);
+  const hoverVibeLabel = matchLabel || property.vibeTags?.[0] || 'AI Vibe Match';
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[16px] border border-sand bg-ivory-soft shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-sand-dark hover:shadow-card-hover">
-      {/* 1. Editorial Property Image */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-sand bg-ivory-muted">
+    <article className="group flex flex-col bg-transparent">
+      {/* 1. Portrait 3:4 Editorial Gallery Image Frame */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#EBE7DF]">
         <Link
           to={detailHref}
           aria-label={`View details for ${property.title}`}
-          className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-terracotta"
+          className="block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2E3A2F]"
         >
           <StayPhoto
             src={photoUrl}
@@ -65,6 +68,15 @@ export function PropertyCard({
           />
         </Link>
 
+        {/* Subtle Frosted AI Vibe Pill on Hover */}
+        <div className="pointer-events-none absolute bottom-3 left-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-1.5 border border-[#1F2720]/10 bg-[#F6F4EF]/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#1F2720] backdrop-blur-sm">
+            <Sparkles className="h-2.5 w-2.5 text-[#4A5D4E]" aria-hidden="true" />
+            <span>{hoverVibeLabel}</span>
+          </span>
+        </div>
+
+        {/* Minimalist Wishlist Action */}
         <div className="pointer-events-none absolute right-3 top-3 flex items-center justify-end">
           <button
             type="button"
@@ -75,18 +87,18 @@ export function PropertyCard({
             aria-pressed={saved}
             aria-label={
               saved
-                ? `Remove ${property.title} from wishlist`
-                : `Save ${property.title} to wishlist`
+                ? `Remove ${property.title} from saved stays`
+                : `Save ${property.title} to shortlist`
             }
-            title={saved ? 'Saved in wishlist (click to remove)' : 'Save to wishlist'}
-            className={`pointer-events-auto inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-full border shadow-sm transition-all duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+            title={saved ? 'Saved in shortlist (click to remove)' : 'Save to shortlist'}
+            className={`pointer-events-auto inline-flex min-h-[34px] items-center justify-center gap-1.5 border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E3A2F] ${
               saved
-                ? 'border-terracotta bg-terracotta px-2.5 text-[11px] font-semibold text-[var(--accent-primary-text)]'
-                : 'w-9 border-sand bg-ivory-soft/95 text-charcoal hover:border-terracotta hover:bg-ivory-muted hover:text-terracotta-dark'
+                ? 'border-[#2E3A2F] bg-[#2E3A2F] px-2.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F6F4EF]'
+                : 'w-[34px] border-[#1F2720]/15 bg-[#F6F4EF]/85 text-[#1F2720] opacity-90 backdrop-blur-sm hover:border-[#2E3A2F] hover:bg-[#F6F4EF] group-hover:opacity-100'
             }`}
           >
             <Heart
-              className={`h-4 w-4 ${saved ? 'fill-current' : ''}`}
+              className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`}
               aria-hidden="true"
             />
             {saved && <span>Saved</span>}
@@ -94,79 +106,72 @@ export function PropertyCard({
         </div>
       </div>
 
-      {/* Editorial Rooms & Suites Inspired Card Body */}
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-        <div className="space-y-1.5">
-          {/* Top Category Kicker + View Details Micro-Link */}
+      {/* 2. Gallery Typography & Metadata */}
+      <div className="flex flex-1 flex-col justify-between pt-5">
+        <div>
+          {/* Category Label + Micro Action */}
           <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-sage">
+            <span className="truncate text-[11px] font-medium uppercase tracking-[0.15em] text-[#4A5D4E]">
               {property.category}
             </span>
             <Link
               to={detailHref}
-              className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-charcoal-muted transition-colors duration-150 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-normal text-[#1F2720]/50 transition-colors duration-200 hover:text-[#1F2720] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E3A2F]"
             >
               <span>View Details</span>
               <ArrowRight
-                className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5"
+                className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
             </Link>
           </div>
 
-          {/* 2. Property Name */}
-          <h3 className="font-display text-[20px] font-semibold leading-snug tracking-[-0.01em] text-charcoal">
+          {/* Serif Stay Title */}
+          <h3 className="mt-2 font-display text-[23px] font-medium leading-[1.2] tracking-[-0.01em] text-[#1F2720]">
             <Link
               to={detailHref}
-              className="rounded transition-colors duration-150 hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+              className="transition-colors duration-200 hover:text-[#4A5D4E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E3A2F]"
             >
               {property.title}
             </Link>
           </h3>
 
-          {/* 3. Location + 4. Rating & Demo Disclosure */}
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
-            <span className="truncate font-medium text-charcoal-muted">
-              {property.neighborhood}, {property.city}
-            </span>
-            <span
-              className="price-amount inline-flex shrink-0 items-center gap-1 font-medium text-charcoal"
-              title="Seeded catalogue rating"
-            >
-              <Star
-                className="h-3.5 w-3.5 fill-terracotta text-terracotta"
-                aria-hidden="true"
-              />
-              <span>{property.rating.toFixed(2)}</span>
-              <span className="text-charcoal-muted">({property.reviewCount})</span>
-            </span>
-          </div>
+          {/* Location Subtitle */}
+          <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-[#1F2720]/50">
+            {property.neighborhood}, {property.city}
+          </p>
 
-          {/* 5. Short Property Description */}
+          {/* Editorial 2-Line Description */}
           {property.shortDescription && (
-            <p className="line-clamp-2 pt-0.5 text-xs leading-relaxed text-charcoal-muted">
+            <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-[#1F2720]/70">
               {property.shortDescription}
             </p>
           )}
         </div>
 
-        {/* 6. Clear INR Nightly Price & Demo Capacity Footer */}
-        <div className="mt-3.5 flex items-baseline justify-between gap-2 border-t border-sand pt-2.5">
-          <p className="nightly-price text-xs text-charcoal-muted">
-            Starting from{' '}
-            <strong className="text-sm font-semibold text-charcoal">
+        {/* 3. Sharp 1px Top-Bordered INR Price Footer */}
+        <div className="mt-5 flex items-baseline justify-between gap-2 border-t border-[#2E3A2F]/10 pt-3.5">
+          <p
+            className="nightly-price text-xs text-[#1F2720]/60"
+            title="Illustrative nightly demo rate excluding GST"
+          >
+            <span>Starting from </span>
+            <strong className="price-amount text-sm font-semibold text-[#1F2720]">
               {formatInr(property.nightlyPriceInr)}
             </strong>{' '}
-            <span>/ night</span>
+            <span className="text-[11px] text-[#1F2720]/50">+ GST</span>
           </p>
 
           {nightsCount && nightsCount > 0 ? (
-            <span className="price text-[11px] font-semibold text-sage">
+            <span className="price-amount text-[11px] font-medium text-[#4A5D4E]">
               {formatInr(property.nightlyPriceInr * nightsCount)} demo total
             </span>
           ) : (
-            <span className="text-[11px] text-charcoal-muted">
-              Up to {property.maxGuests} · Demo
+            <span
+              className="price-amount text-[11px] font-medium text-[#1F2720]/50"
+              title="Seeded catalogue rating & capacity"
+            >
+              ★ {property.rating.toFixed(1)} · {property.maxGuests} guests
             </span>
           )}
         </div>
