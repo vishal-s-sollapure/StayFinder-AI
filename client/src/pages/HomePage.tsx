@@ -207,12 +207,13 @@ export function HomePage() {
           </div>
 
           {/* Category Quick-Browse Bar */}
-          <div
+          <nav
             aria-label="Browse stays by category"
-            className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:justify-center"
+            className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none sm:flex-wrap sm:justify-center"
           >
-            {CATEGORY_BAR.map((item) => {
+            {CATEGORY_BAR.map((item, idx) => {
               const Icon = item.icon;
+              const isAllActive = idx === 0;
               const to = item.category
                 ? `/search?category=${encodeURIComponent(item.category)}`
                 : '/search';
@@ -220,17 +221,24 @@ export function HomePage() {
                 <Link
                   key={item.label}
                   to={to}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1.5 text-xs font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-ivory-muted hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+                  aria-current={isAllActive ? 'page' : undefined}
+                  className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                    isAllActive
+                      ? 'border-charcoal bg-charcoal text-[var(--accent-primary-text)]'
+                      : 'border-sand bg-ivory-muted text-charcoal hover:border-sand-dark hover:bg-ivory-soft hover:text-terracotta-dark'
+                  }`}
                 >
                   <Icon
-                    className="h-3.5 w-3.5 text-terracotta"
+                    className={`h-3.5 w-3.5 ${
+                      isAllActive ? 'text-terracotta-light' : 'text-terracotta'
+                    }`}
                     aria-hidden="true"
                   />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
-          </div>
+          </nav>
         </div>
       </section>
 
@@ -273,24 +281,24 @@ export function HomePage() {
       {/* AI Stay Assistant Promotion */}
       <section
         id="ai-assistant"
-        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
       >
-        <div className="overflow-hidden rounded-[2rem] border border-sand bg-charcoal text-ivory shadow-card">
-          <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-12">
-            <div className="space-y-5 lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-sand/30 bg-ivory/10 px-3.5 py-1 text-xs font-medium text-sand">
+        <div className="overflow-hidden rounded-[18px] border border-sand bg-charcoal text-ivory shadow-card">
+          <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-12 lg:items-center lg:p-11">
+            <div className="space-y-4 lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-sand/30 bg-ivory-soft/10 px-3.5 py-1 text-xs font-medium text-ivory-soft">
                 <Sparkles
-                  className="h-3.5 w-3.5 text-terracotta"
+                  className="h-3.5 w-3.5 text-terracotta-light"
                   aria-hidden="true"
                 />
                 StayFinder AI Concierge
               </span>
 
-              <h2 className="font-display text-3xl font-semibold leading-tight text-ivory sm:text-4xl lg:text-5xl">
+              <h2 className="font-display text-3xl font-semibold leading-tight text-ivory-soft sm:text-4xl lg:text-5xl">
                 Find a stay that matches your kind of trip.
               </h2>
 
-              <p className="max-w-xl text-sm leading-relaxed text-sand/90 sm:text-base">
+              <p className="max-w-xl text-sm leading-relaxed text-sand sm:text-base">
                 Tell us your destination, budget and preferences. Let AI help
                 you discover suitable stays.
               </p>
@@ -298,33 +306,33 @@ export function HomePage() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   to="/assistant"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand"
+                  className="btn-terracotta min-h-[44px]"
                 >
                   <span>Explore with AI</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   to="/search"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sand/35 px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-ivory/10"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-sand/40 px-5 py-2.5 text-xs font-semibold text-ivory-soft transition-colors duration-200 hover:bg-ivory-soft/10"
                 >
                   Browse all stays
                 </Link>
               </div>
             </div>
 
-            <div className="space-y-3 lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-sand/80">
+            <div className="space-y-2.5 lg:col-span-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-sand">
                 Try an example prompt
               </p>
               {AI_PROMPT_EXAMPLES.map((prompt) => (
                 <Link
                   key={prompt}
                   to={`/assistant?q=${encodeURIComponent(prompt)}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-sand/25 bg-ivory/5 px-4 py-3.5 text-xs text-ivory/95 transition-colors hover:border-terracotta hover:bg-ivory/10 sm:text-sm"
+                  className="flex items-center justify-between gap-3 rounded-[14px] border border-sand/25 bg-ivory-soft/5 px-4 py-3 text-xs text-ivory-soft transition-colors duration-150 hover:border-terracotta hover:bg-ivory-soft/10 sm:text-sm"
                 >
                   <span>&ldquo;{prompt}&rdquo;</span>
                   <ArrowRight
-                    className="h-4 w-4 shrink-0 text-terracotta"
+                    className="h-4 w-4 shrink-0 text-terracotta-light"
                     aria-hidden="true"
                   />
                 </Link>
@@ -443,7 +451,7 @@ export function HomePage() {
             return (
               <div
                 key={pillar.title}
-                className="rounded-3xl border border-sand bg-ivory-soft p-6 shadow-card"
+                className="rounded-[16px] border border-sand bg-ivory-soft p-6 shadow-card"
               >
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-terracotta-light text-terracotta-dark">
                   <Icon className="h-5 w-5" aria-hidden="true" />

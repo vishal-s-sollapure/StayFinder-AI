@@ -3,14 +3,24 @@
 @tailwind utilities;
 
 :root {
+  /* Backgrounds */
   --bg-canvas: #E6EAE3;
   --bg-surface: #F2F4EF;
   --bg-subtle: #DCE2D8;
+
+  /* Borders */
   --border-subtle: #CBD2C5;
+
+  /* Typography */
   --text-primary: #1A211C;
   --text-secondary: #5A655D;
+
+  /* Primary accent */
   --accent-primary: #9A5B3E;
   --accent-primary-hover: #824A30;
+  --accent-primary-text: #FFFFFF;
+
+  /* Secondary accent */
   --accent-secondary: #3B6E52;
 }
 
@@ -46,23 +56,29 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-6 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-charcoal px-6 py-3 text-sm font-medium text-[var(--accent-primary-text)] transition-colors duration-200 hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-terracotta {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-terracotta px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 py-3 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors duration-200 hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-sand bg-ivory-soft px-5 py-2.5 text-sm font-medium text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-ivory-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-sand bg-ivory-soft px-5 py-2.5 text-sm font-medium text-charcoal transition-colors duration-200 hover:border-charcoal hover:bg-ivory-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input-field {
-    @apply w-full rounded-[14px] border border-sand bg-ivory-soft px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted transition-colors focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20;
+    @apply w-full rounded-[14px] border border-sand bg-ivory-soft px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted transition-colors duration-200 focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20;
   }
 }
 
 @layer utilities {
+  .price,
+  .nightly-price,
+  .price-amount {
+    font-variant-numeric: tabular-nums;
+  }
+
   .scrollbar-none {
     -ms-overflow-style: none;
     scrollbar-width: none;

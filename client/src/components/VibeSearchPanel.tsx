@@ -135,9 +135,9 @@ export function VibeSearchPanel() {
         </button>
       </form>
 
-      {/* Concise Single-Line Friendly Example Vibe Chips */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted">
+      {/* Concise Responsive Example Vibe Chips */}
+      <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none sm:flex-wrap">
+        <span className="mr-1 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-charcoal-muted">
           Try a vibe:
         </span>
         {VIBE_EXAMPLES.map((item) => (
@@ -148,7 +148,7 @@ export function VibeSearchPanel() {
             onClick={() => {
               void runVibeSearch(item.prompt);
             }}
-            className="rounded-full border border-sand bg-ivory-muted/80 px-3 py-1 text-left text-[11px] font-medium text-charcoal transition-colors hover:border-terracotta hover:bg-ivory-muted hover:text-terracotta-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+            className="shrink-0 rounded-full border border-sand bg-ivory-muted px-3 py-1 text-left text-[11px] font-medium text-charcoal transition-colors duration-150 hover:border-terracotta hover:bg-ivory hover:text-terracotta-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
           >
             {item.label}
           </button>
