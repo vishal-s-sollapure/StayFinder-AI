@@ -40,9 +40,9 @@ export function BookingStepper({
                   isCurrent && isCancelled
                     ? 'border border-terracotta/50 bg-terracotta-light text-terracotta-dark'
                     : isCurrent
-                      ? 'bg-terracotta text-ivory'
+                      ? 'bg-terracotta text-[var(--accent-primary-text)]'
                       : isCompleted
-                        ? 'bg-sage text-ivory'
+                        ? 'bg-sage text-[var(--accent-primary-text)]'
                         : 'border border-sand bg-ivory text-charcoal-muted'
                 }`}
               >

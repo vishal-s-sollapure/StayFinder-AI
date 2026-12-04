@@ -228,10 +228,10 @@ export function SearchResultsPage() {
                 key={city}
                 type="button"
                 onClick={() => updateFilterParam('destination', city)}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
                   isSelected
-                    ? 'bg-charcoal text-ivory'
-                    : 'border border-sand bg-ivory text-charcoal-soft hover:border-charcoal hover:text-charcoal'
+                    ? 'bg-charcoal text-[var(--accent-primary-text)]'
+                    : 'border border-sand bg-ivory-muted text-charcoal hover:border-sand-dark hover:bg-ivory'
                 }`}
               >
                 {city}
@@ -377,10 +377,10 @@ export function SearchResultsPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => toggleAmenity(chip.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
                   active
-                    ? 'bg-sage-dark text-ivory'
-                    : 'border border-sand bg-ivory text-charcoal-soft hover:border-charcoal hover:text-charcoal'
+                    ? 'bg-sage text-[var(--accent-primary-text)]'
+                    : 'border border-sand bg-ivory-muted text-charcoal hover:border-sand-dark hover:bg-ivory'
                 }`}
               >
                 {chip.label}
@@ -456,7 +456,7 @@ export function SearchResultsPage() {
         {/* Desktop Filter Sidebar */}
         <aside
           aria-label="Stay filters"
-          className="hidden rounded-3xl border border-sand bg-ivory-soft p-5 shadow-card lg:sticky lg:top-24 lg:col-span-3 lg:block"
+          className="hidden rounded-[18px] border border-sand bg-ivory-soft p-5 shadow-card lg:sticky lg:top-24 lg:col-span-3 lg:block"
         >
           <div className="mb-5 flex items-center justify-between border-b border-sand/60 pb-3.5">
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-charcoal">

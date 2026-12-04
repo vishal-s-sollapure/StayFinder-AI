@@ -427,7 +427,7 @@ export function AssistantPage() {
                   if (entry.role === 'user') {
                     return (
                       <div key={entry.id} className="flex justify-end">
-                        <div className="max-w-[90%] rounded-[16px] rounded-br-sm bg-charcoal px-4 py-2.5 text-xs leading-relaxed text-white sm:text-sm">
+                        <div className="max-w-[90%] rounded-[16px] rounded-br-sm border border-sand bg-ivory-muted px-4 py-2.5 text-xs leading-relaxed text-charcoal sm:text-sm">
                           {entry.text}
                         </div>
                       </div>
@@ -438,9 +438,9 @@ export function AssistantPage() {
                   return (
                     <div
                       key={entry.id}
-                      className="space-y-2.5 rounded-[16px] border border-sand bg-ivory p-3.5"
+                      className="space-y-2.5 rounded-[16px] border border-sand bg-ivory-soft p-3.5"
                     >
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-terracotta-dark">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-sage">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                         StayFinder AI
                       </span>
@@ -501,7 +501,7 @@ export function AssistantPage() {
                       onClick={() => {
                         void submitPrompt(chipPrompt);
                       }}
-                      className="rounded-full border border-sand bg-ivory px-3 py-1 text-left text-[11px] font-medium text-charcoal-soft transition-colors hover:border-terracotta hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+                      className="rounded-full border border-sand bg-ivory-muted px-3 py-1 text-left text-[11px] font-medium text-charcoal transition-colors duration-150 hover:border-terracotta hover:bg-ivory hover:text-terracotta-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
                     >
                       {chipPrompt}
                     </button>
@@ -663,9 +663,9 @@ export function AssistantPage() {
                         />
 
                         {/* Grounded Recommendation Reason */}
-                        <div className="rounded-[14px] border border-sage/25 bg-sage-light/70 px-3 py-2.5 text-xs leading-relaxed text-charcoal">
-                          <span className="font-semibold text-sage-dark">
-                            Why it matches:{' '}
+                        <div className="rounded-[14px] border border-sage/35 bg-sage-light px-3 py-2.5 text-xs leading-relaxed text-charcoal">
+                          <span className="font-semibold text-sage">
+                            AI match note:{' '}
                           </span>
                           {matchReason}
                         </div>
@@ -676,7 +676,7 @@ export function AssistantPage() {
                             {(matchedCriteria ?? []).slice(0, 3).map((tag) => (
                               <span
                                 key={tag}
-                                className="rounded-full border border-sage/30 bg-sage-light px-2.5 py-0.5 text-[10px] font-medium text-sage-dark"
+                                className="rounded-full border border-sage/35 bg-sage-light px-2.5 py-0.5 text-[10px] font-semibold text-sage"
                               >
                                 {tag}
                               </span>
