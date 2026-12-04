@@ -16,7 +16,8 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
+import { StayPhoto } from '../components/StayPhoto';
+import { getPropertyPhotoUrl } from '../utils/propertyMedia';
 import { BookingStepper } from '../components/BookingStepper';
 import { useAuth } from '../hooks/useAuth';
 import { ApiHttpError } from '../services/apiClient';
@@ -267,9 +268,10 @@ export function BookingReviewPage() {
         <div className="space-y-6 lg:col-span-7">
           <div className="overflow-hidden rounded-3xl border border-sand bg-ivory-soft shadow-card">
             <div className="grid sm:grid-cols-5">
-              <StayArtwork
-                variant={property.artworkVariant}
-                label={property.title}
+              <StayPhoto
+                src={getPropertyPhotoUrl(property)}
+                artworkVariant={property.artworkVariant}
+                alt={property.title}
                 className="h-44 sm:col-span-2 sm:h-full"
               />
               <div className="space-y-2 p-5 sm:col-span-3">

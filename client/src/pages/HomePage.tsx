@@ -11,7 +11,8 @@ import {
   Trees,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
+import { StayPhoto } from '../components/StayPhoto';
+import { getDestinationPhotoUrl } from '../utils/propertyMedia';
 import { DemoNoticeBanner } from '../components/DemoNoticeBanner';
 import { DestinationCard } from '../components/DestinationCard';
 import { PropertyCarousel } from '../components/PropertyCarousel';
@@ -178,9 +179,9 @@ export function HomePage() {
 
   return (
     <div>
-      {/* Hero + Marketplace Rounded Search */}
-      <section className="border-b border-sand/70 bg-gradient-to-b from-ivory via-ivory to-ivory-muted/45">
-        <div className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-12 lg:px-8">
+      {/* Hero + Marketplace Search */}
+      <section className="border-b border-sand/80 bg-ivory">
+        <div className="mx-auto max-w-7xl px-4 pb-10 pt-9 sm:px-6 sm:pb-14 sm:pt-14 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-sand bg-ivory-soft px-3.5 py-1 text-xs font-semibold tracking-wide text-terracotta-dark">
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
@@ -232,8 +233,8 @@ export function HomePage() {
       </section>
 
       {/* Transparency Strip */}
-      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        <DemoNoticeBanner source={activeSource} compact />
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+        <DemoNoticeBanner source={activeSource} />
       </div>
 
       {/* Horizontal Property Discovery Sections */}
@@ -382,14 +383,15 @@ export function HomePage() {
               <Link
                 key={story.title}
                 to={story.href}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-sand bg-ivory-soft shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
+                className="group flex flex-col overflow-hidden rounded-[18px] border border-sand bg-ivory-soft shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover"
               >
                 <div className="aspect-[16/10] w-full overflow-hidden">
-                  <StayArtwork
-                    variant={story.variant}
-                    scene="setting"
-                    label={`${story.title} — ${story.region}`}
-                    className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                  <StayPhoto
+                    src={getDestinationPhotoUrl(story.variant)}
+                    artworkVariant={story.variant}
+                    alt={`${story.title} — ${story.region}`}
+                    className="h-full w-full"
+                    zoomOnHover
                   />
                 </div>
                 <div className="flex flex-1 flex-col justify-between p-5">

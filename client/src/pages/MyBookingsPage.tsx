@@ -10,7 +10,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
+import { StayPhoto } from '../components/StayPhoto';
+import { getPropertyPhotoUrl } from '../utils/propertyMedia';
 import { useAuth } from '../hooks/useAuth';
 import { ApiHttpError } from '../services/apiClient';
 import { fetchMyBookings } from '../services/bookingService';
@@ -230,9 +231,10 @@ export function MyBookingsPage() {
                 className="overflow-hidden rounded-3xl border border-sand bg-ivory-soft shadow-card transition-shadow hover:shadow-card-hover"
               >
                 <div className="grid md:grid-cols-12">
-                  <StayArtwork
-                    variant={booking.property.artworkVariant}
-                    label={booking.property.title}
+                  <StayPhoto
+                    src={getPropertyPhotoUrl(booking.property)}
+                    artworkVariant={booking.property.artworkVariant}
+                    alt={booking.property.title}
                     className="h-44 md:col-span-3 md:h-full"
                   />
 

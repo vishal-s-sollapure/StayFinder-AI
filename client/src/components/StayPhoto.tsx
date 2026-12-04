@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ArtworkVariant } from '../types/stay';
-import { StayArtwork } from './StayArtwork';
+import { StayArtwork } from '../assets/StayArtwork';
 
 interface StayPhotoProps {
   src?: string;

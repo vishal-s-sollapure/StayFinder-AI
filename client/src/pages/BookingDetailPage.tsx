@@ -11,7 +11,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
+import { StayPhoto } from '../components/StayPhoto';
+import { getPropertyPhotoUrl } from '../utils/propertyMedia';
 import { BookingStepper } from '../components/BookingStepper';
 import { useAuth } from '../hooks/useAuth';
 import { ApiHttpError } from '../services/apiClient';
@@ -229,10 +230,11 @@ export function BookingDetailPage() {
 
         <div className="mt-6 grid gap-6 md:grid-cols-12">
           <div className="space-y-4 md:col-span-5">
-            <StayArtwork
-              variant={booking.property.artworkVariant}
-              label={booking.property.title}
-              className="h-52 rounded-2xl"
+            <StayPhoto
+              src={getPropertyPhotoUrl(booking.property)}
+              artworkVariant={booking.property.artworkVariant}
+              alt={booking.property.title}
+              className="h-52 rounded-[16px]"
             />
             <Link
               to={`/stays/${booking.property.slug}`}

@@ -10,7 +10,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { StayArtwork } from '../assets/StayArtwork';
+import { StayPhoto } from '../components/StayPhoto';
+import { getPropertyPhotoUrl } from '../utils/propertyMedia';
 import { BookingStepper } from '../components/BookingStepper';
 import { useAuth } from '../hooks/useAuth';
 import { ApiHttpError } from '../services/apiClient';
@@ -159,10 +160,11 @@ export function BookingConfirmationPage() {
         </div>
 
         <div className="mt-6 grid gap-6 md:grid-cols-5">
-          <StayArtwork
-            variant={booking.property.artworkVariant}
-            label={booking.property.title}
-            className="h-48 rounded-2xl md:col-span-2 md:h-full"
+          <StayPhoto
+            src={getPropertyPhotoUrl(booking.property)}
+            artworkVariant={booking.property.artworkVariant}
+            alt={booking.property.title}
+            className="h-48 rounded-[16px] md:col-span-2 md:h-full"
           />
 
           <div className="space-y-4 md:col-span-3">
