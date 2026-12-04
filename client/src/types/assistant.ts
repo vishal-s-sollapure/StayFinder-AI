@@ -1,4 +1,9 @@
-import type { DataSourceMode, Property, PropertyCategory, PropertySortOption } from './stay';
+import type {
+  DataSourceMode,
+  Property,
+  PropertyCategory,
+  PropertySortOption,
+} from './stay';
 
 export interface ExtractedStayPreferences {
   intent: 'search' | 'compare' | 'budget_alternatives' | 'clarify' | 'off_topic';
@@ -19,6 +24,7 @@ export interface ExtractedStayPreferences {
 export interface MatchedPropertyRecommendation {
   property: Property;
   matchReason: string;
+  matchedCriteria?: string[];
 }
 
 export interface AssistantQueryResult {
@@ -28,6 +34,8 @@ export interface AssistantQueryResult {
   recommendations: MatchedPropertyRecommendation[];
   dataSource: 'supabase' | 'demo-fallback';
   availabilityNote: string | null;
+  limitationNote?: string | null;
+  refinementChips?: string[];
 }
 
 export interface AssistantConversationTurn {

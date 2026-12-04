@@ -17,6 +17,7 @@ import { DemoNoticeBanner } from '../components/DemoNoticeBanner';
 import { DestinationCard } from '../components/DestinationCard';
 import { PropertyCarousel } from '../components/PropertyCarousel';
 import { SearchBar } from '../components/SearchBar';
+import { VibeSearchPanel } from '../components/VibeSearchPanel';
 import { useDestinations } from '../hooks/useDestinations';
 import { useProperties } from '../hooks/useProperties';
 import type { DestinationSlug, PropertyCategory } from '../types/stay';
@@ -200,8 +201,9 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="mx-auto mt-7 max-w-5xl">
+          <div className="mx-auto mt-7 max-w-5xl space-y-3">
             <SearchBar />
+            <VibeSearchPanel />
           </div>
 
           {/* Category Quick-Browse Bar */}
